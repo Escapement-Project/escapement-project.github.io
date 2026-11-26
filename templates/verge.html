@@ -94,7 +94,7 @@
           <div class="recordings"><tickwave-view id="w-swd" src="{{ rec | safe }}gcc-swd-reads.tickwave" series="verge" download><span slot="title">Verge (GCC): 64 KiB flash reads at 50, 37.5, 30 and 10 MHz</span><span slot="facts">928&nbsp;ms; 2 channels: SWCLK, SWDIO; 429&nbsp;KiB</span></tickwave-view><noscript><p class="download"><a href="{{ rec | safe }}gcc-swd-reads.tickwave" download>Download gcc-swd-reads.tickwave</a></p></noscript></div>
         </dd></div>
         <div><dt>JTAG</dt><dd>
-          <p>Asked for 30 or 50 MHz, Verge's TCK runs at 30 MHz in its fast bursts: <tickwave-ref for="w-jtag" annotation="clock/clock/9969845407">85% of their periods</tickwave-ref> are 33 ns.</p>
+          <p>Asked for 30 or 50 MHz, Verge's TCK runs at 30 MHz in its fast bursts: <tickwave-ref for="w-jtag" annotation="clock/clock/9969845407">84% of their periods</tickwave-ref> are 33 ns.</p>
           <div class="recordings"><tickwave-view id="w-jtag" src="{{ rec | safe }}gcc-jtag-probe-rs.tickwave" series="verge" download><span slot="title">Verge (GCC): probe-rs JTAG throughput</span><span slot="facts">10.8&nbsp;s; 4 channels: TCK, TMS, TDI, TDO; 4.6&nbsp;MiB</span></tickwave-view><noscript><p class="download"><a href="{{ rec | safe }}gcc-jtag-probe-rs.tickwave" download>Download gcc-jtag-probe-rs.tickwave</a></p></noscript></div>
         </dd></div>
         <div><dt>cJTAG</dt><dd>
