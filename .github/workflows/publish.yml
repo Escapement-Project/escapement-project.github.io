@@ -22,6 +22,9 @@ jobs:
       ZOLA_VERSION: 0.23.6
       # The release asset's digest, as GitHub's release API reports it.
       ZOLA_SHA256: 8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4
+      # tickwave's commit for the version config.toml's `tickwave` names, whose command line
+      # decodes what the pages cite.
+      TICKWAVE_REV: c3e92129d9fac4aba82705f6adb5fca55a5d8f25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,15 +39,15 @@ jobs:
             page
             results
           persist-credentials: false
-      # The recordings' annotations and charts, which the measurements page cites; the
-      # recordings themselves stay on that repository's own site.
+      # The recordings, their sidecars and charts, for the check that the pages cite what tickwave
+      # decodes in them. The recordings themselves are served from that repository's own site.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Escapement-Project/mculink-recordings
           path: mculink-recordings
           sparse-checkout: |
+            /*/*.tickwave
             /*/*.annotations.toml
-            /*/*.jsonl
             /*/*.chart.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
@@ -78,12 +81,16 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: Install tickwave's command line
+        run: |
+          cargo install --locked --git https://github.com/Escapement-Project/tickwave --rev "$TICKWAVE_REV" \
+            escapement-tickwave-cli
       # Nothing publishes stale: the landing's figures must match the results they are written from,
       # the generated files must match their sources (a changed headline changes the link preview),
       # the measurements page's copies of the tokens and of the shared base sheet, header, footer and
       # header scripts must be current, and the page itself must match a fresh build of its results
-      # and copies, every annotation its wire section cites present in the recordings, as must every
-      # annotation Verge's page's Wires section and the landing page's tickwave section cite.
+      # and copies, everything its wire section cites held by the recordings, as must everything
+      # Verge's page's Wires section and the landing page's tickwave section cite.
       - name: Check
         run: |
           python3 mculink-bench/page/extract.py --landing site/data/landing.json --check

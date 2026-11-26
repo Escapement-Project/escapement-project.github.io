@@ -1,45 +1,46 @@
 """Check the site's pages against the recordings they cite: every <tickwave-ref> names a
 <tickwave-view> on its page, and it, every <tickwave-inset> and every link that opens tickwave's
-Open page at an annotation name an annotation the recording's sidecar has, its hand-written ids and
-each included generator file's as <source>/<id>, as mculink-bench's page checks its own.
+Open page at an annotation cite what the recording holds, as mculink-bench's page checks its own.
+A citation names a hand-written annotation of the recording's sidecar, such as an alias, by its id,
+or a decoded item of one of its [[decode]] analyses as <analysis>/<kind>/<anchor>. tickwave then
+decodes each cited recording and confirms each item cited.
 
-python3 .github/wire-refs.py templates/verge.html templates/index.html ../mculink-recordings
+python3 .github/wire-refs.py [--tickwave BIN] templates/verge.html templates/index.html ../mculink-recordings
 """
 
-import json
+import argparse
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
 from urllib.parse import unquote
 
 
-def sidecar_ids(toml: Path) -> set[str]:
-    side = tomllib.loads(toml.read_text())
-    ids = {a["id"] for a in side.get("annotation", [])}
-    for inc in side.get("include", []):
-        lines = (toml.parent / inc).read_text().splitlines()
-        head = json.loads(lines[0])
-        if head.get("recording_id") != side.get("recording_id"):
-            raise SystemExit(f"{inc}: recording_id differs from {toml.name}'s")
-        ids |= {f"{head['source']}/{json.loads(line)['id']}" for line in lines[1:] if line.strip()}
-    return ids
-
-
 def main() -> int:
-    *pages, recordings = map(Path, sys.argv[1:])
-    if not pages:
-        raise SystemExit(__doc__)
-    ids: dict[tuple[str, str], set[str]] = {}
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--tickwave", default="tickwave")
+    ap.add_argument("pages", nargs="+", type=Path)
+    ap.add_argument("recordings", type=Path)
+    args = ap.parse_args()
+    pages, recordings = args.pages, args.recordings
+    # Each recording cited, by (date, name), with the decoded items cited directly.
+    cited: dict[tuple[str, str], set[str]] = {}
 
     def has(date: str, name: str, ann: str) -> str | None:
-        """Why `ann` is not in recording `name` of `date`, or None."""
-        if (date, name) not in ids:
-            toml = recordings / date / f"{name}.annotations.toml"
-            ids[date, name] = sidecar_ids(toml) if toml.is_file() else set()
-            if not toml.is_file():
-                return f"no sidecar {toml}"
-        return None if ann in ids[date, name] else f"{name} has no annotation {ann}"
+        """Why recording `name` of `date` holds no `ann` a page can cite, or None."""
+        toml = recordings / date / f"{name}.annotations.toml"
+        if not toml.is_file():
+            return f"no sidecar {toml}"
+        side = tomllib.loads(toml.read_text())
+        items = cited.setdefault((date, name), set())
+        if "/" not in ann:
+            return None if ann in {a["id"] for a in side.get("annotation", [])} else f"{name} has no annotation {ann}"
+        analysis, *rest = ann.split("/")
+        if len(rest) != 2 or analysis not in {d["id"] for d in side.get("decode", [])}:
+            return f"{name} decodes no {ann}"
+        items.add(ann)
+        return None
 
     for page in pages:
         text = page.read_text()
@@ -71,7 +72,17 @@ def main() -> int:
         if problems:
             raise SystemExit(f"{page}:\n  " + "\n  ".join(problems))
         print(f"{page}: {len(refs)} references to {len(views)} recordings, {len(insets)} insets and "
-              f"{len(opens)} links to the Open page, all present")
+              f"{len(opens)} links to the Open page, each naming what its sidecar declares")
+    problems = []
+    for (date, name), items in sorted(cited.items()):
+        rec = recordings / date / name
+        run = subprocess.run([args.tickwave, "annotations", "check", f"{rec}.tickwave", f"{rec}.annotations.toml",
+                              "--decode", *[a for c in sorted(items) for a in ("--cite", c)]], capture_output=True, text=True)
+        if run.returncode:
+            problems.append(f"{date}/{name}: {(run.stdout + run.stderr).strip()}")
+    if problems:
+        raise SystemExit("the recordings don't hold what the pages cite:\n  " + "\n  ".join(problems))
+    print(f"{len(cited)} recordings hold every item cited, with current decode records")
     return 0
 
 
