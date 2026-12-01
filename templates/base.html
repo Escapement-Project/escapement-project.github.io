@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ config.title }}{% endblock title %}</title>
 <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
+{#- GitHub Pages serves each page at /x/ and at /x/index.html; this names the address search shows. #}
+{%- if current_url is defined and current_url %}
+<link rel="canonical" href="{{ current_url | safe }}">
+{%- endif %}
 {# A face chosen on an earlier visit, applied before the first paint so a night page never flashes day;
    and .js, which tells the sheets a script will run (a doc's bar of contents needs it). #}
 <script>document.documentElement.classList.add("js"); try { const f = localStorage.getItem("face"); if (f === "day" || f === "night") document.documentElement.dataset.face = f; } catch { /* no choice kept */ }</script>
