@@ -6,13 +6,14 @@ template = "verge.html"
 # The docs, in the order the page lists them. Each lives in its code repository, beside the code it
 # describes; .github/verge-docs.py copies them into content/verge/docs/ before the build. `name` is
 # the page's address under /verge/docs/; a doc whose file does not exist yet shows as coming.
-# `about` is the line under its link; a group's `about` is its row on the overview.
+# `about` is the line under its link; a group's `about` is its row on the overview. `search_title`,
+# where a doc has one, is its page's <title> in place of `title`, so a search for the task finds it.
 [[extra.groups]]
 title = "Using Verge"
 about = "Getting started, updating and recovering a probe, the wires and their clocks, trace and serial ports, the Pro and its energy capture, and every verge command."
 docs = [
   { name = "getting-started", title = "Getting started", repo = "verge", path = "docs/getting-started.md", about = "Which probes it runs on, installing verge, and the first update." },
-  { name = "updating", title = "Updating and recovery", repo = "verge", path = "docs/updating.md", about = "How each firmware updates, the jumpers, ISP mode, and updating many probes." },
+  { name = "updating", title = "Updating and recovery", search_title = "Update or recover MCU-Link firmware", repo = "verge", path = "docs/updating.md", about = "How each firmware updates, the jumpers, ISP mode, and updating many probes." },
   { name = "desktop-app", title = "The desktop app", repo = "verge", path = "docs/desktop-app.md", about = "verge-gui: updating, the DIO pins, the Pro's supply, and watching and recording energy." },
   { name = "wires", title = "Wires and clocks", repo = "mculink-verge", path = "docs/wires.md", about = "SWD, JTAG and cJTAG, the clock you get for the one you ask for, and each wire's limits." },
   { name = "trace-and-serial", title = "Trace and serial ports", repo = "mculink-verge", path = "docs/trace-and-serial.md", about = "SWO capture and the target's serial ports." },

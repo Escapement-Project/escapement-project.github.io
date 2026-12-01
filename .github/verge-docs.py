@@ -202,6 +202,8 @@ for weight, doc in enumerate(docs, 1):
         "template": "verge-doc.html",
     }
     extra = {"group": doc["group"], "source": f"{GITHUB}/{doc['repo']}/blob/HEAD/{doc['path']}", "repo": doc["repo"]}
+    if "search_title" in doc:
+        extra["search_title"] = doc["search_title"]
     # A JSON string is a valid TOML basic string.
     head = "\n".join(f"{k} = {json.dumps(v)}" for k, v in meta.items())
     head += "\n[extra]\n" + "\n".join(f"{k} = {json.dumps(v)}" for k, v in extra.items())

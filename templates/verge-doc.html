@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ page.title }} – Verge – {{ config.title }}{% endblock title %}
+{% block title %}{{ page.extra.search_title | default(value=page.title) }} – Verge – {{ config.title }}{% endblock title %}
 {% block description %}{{ page.description }}{% endblock description %}
 {% block og_title %}{{ page.title }} – Verge{% endblock og_title %}
 {% block og_description %}{{ page.description }}{% endblock og_description %}
