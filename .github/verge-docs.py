@@ -16,7 +16,8 @@ docs/host-interface.md. Such a link, and one whose text is the file name it link
 doc's name in the list ("Boards"), as the rail names it. An anchor is written as GitHub makes it
 from a heading, and becomes the one Zola makes from the same heading: GitHub drops punctuation
 ("Past NXP's limits" is #past-nxps-limits), where Zola turns it into a dash (#past-nxp-s-limits).
-The doc's first heading is its title, which the page prints itself, so it is dropped.
+The doc's first heading is its title, which the page prints itself, so it is dropped. A changelog's
+Unreleased section, which Keep a Changelog keeps even when empty, is dropped while it is empty.
 
 An SVG image from the doc's own repository, on a line of its own, is copied into the page as a
 figure rather than linked, so the site's colours, fonts and day and night faces reach it. Its alt
@@ -195,6 +196,7 @@ for weight, doc in enumerate(docs, 1):
         coming.append(f"{doc['repo']}/{doc['path']}")
         continue
     text = re.sub(r"\A# .*\n+", "", text)
+    text = re.sub(r"^## \[?Unreleased\]?\n+(?=## |\[|\Z)", "", text, flags=re.M)
     meta = {
         "title": doc["title"],
         "description": doc["about"],

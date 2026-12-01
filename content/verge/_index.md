@@ -24,6 +24,14 @@ docs = [
 ]
 
 [[extra.groups]]
+title = "Changelogs"
+about = "What each release of the firmware and of verge changed."
+docs = [
+  { name = "firmware-changelog", title = "Firmware changelog", repo = "mculink-verge", path = "CHANGELOG.md", about = "What each firmware release changed, for users and for tools that drive the probe." },
+  { name = "verge-changelog", title = "verge changelog", repo = "verge", path = "CHANGELOG.md", about = "What each release of verge and verge-gui changed." },
+]
+
+[[extra.groups]]
 title = "For host authors"
 about = "For a tool that drives the probe: how it identifies itself, its vendor commands, Verge Aux and the energy stream, bringing up a cJTAG target, and the Rust library verge is built on."
 docs = [
