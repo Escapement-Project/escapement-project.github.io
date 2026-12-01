@@ -79,7 +79,7 @@ for (const term of document.querySelectorAll("#verge [data-cmd]")) {
   term.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(term); } });
 }
 document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#verge .term, #console")) unpin(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") unpin(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) unpin(); });
 
 window.addEventListener("resize", sizeConsole);
 sizeConsole();

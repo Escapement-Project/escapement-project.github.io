@@ -67,5 +67,5 @@
     linkOn(ref, () => (ref.dataset.refs ? { refs: ref.dataset.refs.split(" ") } : {}));
   }
   document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".chart, #table, .claim .ref")) highlight({}); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") highlight({}); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) highlight({}); });
 })();
