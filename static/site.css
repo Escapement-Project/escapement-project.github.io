@@ -15,30 +15,29 @@
   color: color-mix(in srgb, var(--ink) 8%, var(--page)); pointer-events: none; }
 .hero-mark svg { display: block; width: 100%; height: 100%; }
 .hero-mark .pm-ruler { opacity: .5; }
-.dialface { position: relative; }
-/* The dial's script draws a square of up to 480 px; its place is held from the first paint. */
-.js .dialface { aspect-ratio: 1; max-width: 480px; margin-inline: auto; }
-.dialface svg { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
-/* A reading on the dial draws its own focus ring: an outline on an SVG group is not drawn everywhere. */
-.dialface .reading { outline: none; }
-.dialface .reading .focus { visibility: hidden; }
-.dialface .reading:focus-visible .focus { visibility: visible; }
-/* The outer scale: ticks up to the reading in ink, the rest faded toward the ring. */
-.dialface .tick { stroke: color-mix(in srgb, var(--ink) 35%, var(--ring)); }
-.dialface .tick.on { stroke: var(--ink); }
+.barface { position: relative; }
+/* The chart's script draws it up to 480 px wide; its place is held from the first paint. */
+.js .barface { aspect-ratio: 400 / 350; max-width: 480px; margin-inline: auto; }
+.barface svg { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+/* A bar draws its own focus ring: an outline on an SVG group is not drawn everywhere. */
+.barface .bar { outline: none; }
+.barface .bar .focus { visibility: hidden; }
+.barface .bar:focus-visible .focus { visibility: visible; }
 .reading { text-align: center; color: var(--ink-2); font-size: 15px; max-width: 30em; margin: 14px auto 0; }
-/* Verge's figure: the dial stands apart without the kit's rule beside it (base.css), its caption
-   centred under it. The caption is the figure's last paragraph, which the kit sets as a link. */
-.dial-figure { border-left: 0; padding-left: 0; }
-.dial-figure p.reading { color: var(--ink-2); font-weight: 400; margin: 14px auto 0; }
-/* Beside the text, the dial starts level with the product's name rather than under it: the head is
-   one grid, the dial in its right column across the name's row and the text's. */
+/* Verge's figure: the chart stands apart without the kit's rule beside it (base.css), its title over
+   it and its caption under it, centred. The kit sets a figure's last paragraph as a link. */
+.chart-figure { border-left: 0; padding-left: 0; }
+.chart-figure .chart-title { text-align: center; margin: 0 auto 6px; font-family: var(--font-display); font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch); font-size: 21px; line-height: 1.25; color: var(--ink); }
+.chart-figure p.reading { color: var(--ink-2); font-weight: 400; margin: 14px auto 0; }
+/* Beside the text, the chart starts level with the product's name rather than under it: the head is
+   one grid, the chart in its right column across the name's row and the text's. */
 @media (min-width: 861px) {
-  .dial-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gutter); align-items: start; }
-  .dial-head > .product-id { grid-column: 1; grid-row: 1; }
-  .dial-head > .two { display: contents; }
-  .dial-head > .two > :first-child { grid-column: 1; grid-row: 2; }
-  .dial-head .dial-figure { grid-column: 2; grid-row: 1 / span 2; }
+  .chart-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gutter); align-items: start; }
+  .chart-head > .product-id { grid-column: 1; grid-row: 1; }
+  .chart-head > .two { display: contents; }
+  .chart-head > .two > :first-child { grid-column: 1; grid-row: 2; }
+  .chart-head .chart-figure { grid-column: 2; grid-row: 1 / span 2; }
 }
 
 /* A product's row on the landing: its name over its text in the left column, and the column beside

@@ -15,7 +15,7 @@
 {%- set docs_pages = get_section(path="verge/docs/_index.md") %}
 {%- set_global written = "," %}
 {%- for p in docs_pages.pages %}{% set_global written = written ~ p.slug ~ "," %}{% endfor %}
-<div class="wrap product-head dial-head">
+<div class="wrap product-head chart-head">
   <div class="product-id">
     {# Verge's mark, design/marks/verge.svg, on its plate; static/js/mark.js plays it. #}
     <div class="plate" data-mark="verge">{{ load_data(path="design/marks/verge.svg", format="plain") | trim | replace(from="<svg ", to='<svg width="66" height="66" aria-hidden="true" fill="currentColor" ') | safe }}</div>
@@ -31,10 +31,13 @@
       <p>Verge generates the SWD and JTAG transfer code at runtime for the clock you ask for. At a fast clock it calibrates read sampling against your target when it attaches. One image runs on both probes.</p>
       <p class="ways"><a href="{% if ",getting-started," in written %}{{ get_url(path='@/verge/docs/getting-started.md') }}{% else %}#install{% endif %}">Get started</a> <a href="{{ get_url(path='@/verge/docs/_index.md') }}">All docs</a> <a href="{{ config.base_url | safe }}/verge/measurements/">All measurements</a></p>
     </div>
-    <div class="product-figure dial-figure">
-      {# Verge's headline as a dial, drawn by static/js/dial.js; without scripts the caption carries it. #}
-      <div class="dialface" id="dialface"></div>
-      <p class="reading">{{ h.ratio }}× the write rate of NXP's firmware V3.174, over SWD through probe-rs: Verge {{ h.ours }} KiB/s at {{ h.oursAt }} MHz, NXP's firmware {{ h.stock }} KiB/s at {{ h.stockAt }} MHz, the fastest clock it reads right at.</p>
+    <div class="product-figure chart-figure">
+      {# Verge's headline as two bars, drawn by static/js/bars.js. The bars and their tips carry the
+         figures; without scripts the line after the caption does. #}
+      <p class="chart-title">SWD write rate through probe-rs</p>
+      <div class="barface" id="barface"></div>
+      <p class="reading">Verge at {{ h.oursAt }} MHz. NXP's firmware V3.174 at {{ h.stockAt }} MHz, the fastest clock it reads right at.</p>
+      <noscript><p class="reading">Verge {{ h.ours }} KiB/s, NXP's firmware {{ h.stock }} KiB/s.</p></noscript>
     </div>
   </div>
 </div>
@@ -179,4 +182,4 @@
 <script id="mark" type="application/json">{{ load_data(path="design/out/mark.json", format="plain") | trim | safe }}</script>
 <script id="data" type="application/json">{{ landing | json_encode() | safe }}</script>
 {% endblock content %}
-{% block scripts %}<script type="module" src="{{ config.base_url | safe }}/tickwave/{{ config.extra.tickwave }}/tickwave-chart.js"></script><script src="{{ get_url(path='js/measured.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/dial.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/load-tickwave.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/mark.js', cachebust=true) }}" defer></script>{% endblock scripts %}
+{% block scripts %}<script type="module" src="{{ config.base_url | safe }}/tickwave/{{ config.extra.tickwave }}/tickwave-chart.js"></script><script src="{{ get_url(path='js/measured.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/bars.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/load-tickwave.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/mark.js', cachebust=true) }}" defer></script>{% endblock scripts %}

@@ -26,7 +26,7 @@ the index, and serve `public/` to try the search.
 | `static/doc.css`, `static/js/doc.js` | the docs, shared with tickwave's: the docs index, a doc's text, the contents in a rail, the section the reader is in, and the sheet narrow screens open from the bar |
 | `static/js/search.js` | the docs' search, on the docs index and every doc page, shared with tickwave's docs |
 | `static/js/landing.js` | the landing page's hero mark, which it has `header.js` play as it arrives and the plates' marks wait for, and its Verge section's commands |
-| `static/js/dial.js` | Verge's headline as a dial, at the head of Verge's page |
+| `static/js/bars.js` | Verge's headline as two bars, at the head of Verge's page |
 | `static/js/measured.js` | Figure 1 and Table 1 on Verge's page, and the links between them and the claim |
 | `static/js/load-tickwave.js` | loads tickwave's elements as the first part that shows a recording nears the view: the Wires section on Verge's page, the tickwave section on the landing page |
 | `static/js/mark.js` | the marks in motion: Verge's on the landing page and Verge's page, tickwave's on the landing page and tickwave's page, shared with tickwave's site |
@@ -48,8 +48,8 @@ them and says how they are checked.
 
 The landing page and Verge's page work without scripts. Their figures are in the text. Verge's
 page has Table 1, which Zola renders from `data/landing.json`, and a download link under each
-recording. On Verge's page, scripts add the dial, Figure 1, and the highlights that link the claim,
-the figure and the table. On the landing page they add the Verge section's commands and tickwave's
+recording. On Verge's page, scripts add the headline's bars, Figure 1, and the highlights that link
+the claim, the figure and the table. On the landing page they add the Verge section's commands and tickwave's
 read of a recording. Without scripts, a page leaves out what only a script makes work: the day and
 night switch, the underlines that point at something, and the figures a script draws. tickwave's
 `<tickwave-chart>` draws Figure 1. It loads from tickwave's own site on this origin, at the version
