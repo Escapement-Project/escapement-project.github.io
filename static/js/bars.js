@@ -1,7 +1,7 @@
 // Verge's headline as two bars from a zero baseline, NXP's firmware's then Verge's, in the figure at
 // the head of Verge's page. Their tops are the project mark's step. Played once when the figure first
-// comes into view: a pen draws the mark's band, under NXP's run, up the riser, under Verge's run; after
-// a hold the band's lower edge moves down to the baseline and the axis comes in, so the sequence ends
+// comes into view: a pen sweeps left to right and uncovers the mark's band as it passes; after a hold
+// the band's lower edge moves down to the baseline and the axis comes in, so the sequence ends
 // as a plain bar chart. Everything drawn is part of the finished bars. The headline comes from
 // data/landing.json (mculink-bench's extract.py writes it) through the page; colours and type from
 // tokens.css.
@@ -39,26 +39,13 @@ const BAND = 6 * 158 / 23;
 for (const b of bars) b.band = Math.min(BAND, b.height);
 const LOWLINE = nxp.top + nxp.band;                 // the bottom of the band under NXP's run
 
-// The pen's path: NXP's run, the riser, Verge's run. Each part gets time in proportion to its length,
-// so the riser takes its share, and the pen eases into and out of each corner, as a plotter turns.
-const RISER = LEFT + BAR + GAP / 2;
-const RUN_LOW = RISER - nxp.x, RISE = nxp.top - verge.top, RUN_HIGH = verge.x + BAR - RISER;
-const LENGTH = RUN_LOW + RISE + RUN_HIGH;
-const PEN = { ms: 780 };
+// The pen sweeps left to right across both bars in one eased motion, uncovering the band under NXP's
+// run, the riser's band and the band under Verge's run as it passes over them.
+const WIPE = { from: nxp.x, to: verge.x + BAR };
+const PEN = { ms: 520 };
 const easeInOutSine = (p) => 0.5 - Math.cos(Math.PI * p) / 2;
 const easeInOutCubic = (p) => p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-const penAt = (t) => {
-  const budget = LENGTH * clamp01(t / PEN.ms);
-  let before = 0;
-  for (const part of [RUN_LOW, RISE, RUN_HIGH]) {
-    if (budget <= before + part) return before + part * easeInOutSine((budget - before) / part);
-    before += part;
-  }
-  return LENGTH;
-};
-const lowX = (s) => nxp.x + Math.min(s, RUN_LOW);
-const riseP = (s) => clamp01((s - RUN_LOW) / RISE);
-const highX = (s) => s <= RUN_LOW + RISE ? -Infinity : RISER + (s - RUN_LOW - RISE);
+const penAt = (t) => WIPE.from + (WIPE.to - WIPE.from) * easeInOutSine(clamp01(t / PEN.ms));
 // After a hold, one eased motion: the band's lower edge, the step's own shape, moves straight down,
 // so each bar fills to the same depth under its top until it meets the baseline. The axis comes in
 // over the same time.
@@ -97,9 +84,12 @@ function draw() {
   }
   s.push(`</svg><div class="tip" id="bartip" hidden></div>`);
   host.innerHTML = s.join("");
-  // Each value's right character edges, for the reveal.
+  // For the reveal, each value's characters: the right edge the pen must pass, and how far the shown
+  // part then reaches, room for the halo but never into the next character.
   for (const t of host.querySelectorAll(".value text")) {
-    t.dataset.edges = [...Array(t.getNumberOfChars()).keys()].map((c) => { const e = t.getExtentOfChar(c); return f1(e.x + e.width + 3); }).join(" ");
+    const ext = [...Array(t.getNumberOfChars()).keys()].map((c) => t.getExtentOfChar(c));
+    t.dataset.edges = ext.map((e) => f1(e.x + e.width)).join(" ");
+    t.dataset.reach = ext.map((e, c) => f1(Math.min(e.x + e.width + 3, ext[c + 1]?.x ?? Infinity))).join(" ");
   }
   frame();
 }
@@ -125,10 +115,10 @@ function sequenceClips(svg, on) {
     el.setAttribute("clip-path", `url(#${id})`);
   };
   // Verge's fill also holds the riser's band, one band wide down its inside edge.
-  const strip = (cls) => [cls, verge.x, verge.top, BAND, LOWLINE - verge.top];
+  const strip = ["strip", verge.x, verge.top, BAND, LOWLINE - verge.top];
   for (const b of bars) {
-    clip(`bar-grow-${b.id}`, [["grow", b.x, b.top, BAR, 0], ...(b === verge ? [strip("strip")] : [])], svg.querySelector(`.fill[data-bar="${b.id}"]`));
-    clip(`bar-reveal-${b.id}`, [["run", b.x, 0, 0, VIEW.h], ...(b === verge ? [strip("climb")] : [])], svg.querySelector(`.reveal[data-bar="${b.id}"]`));
+    clip(`bar-grow-${b.id}`, [["grow", b.x, b.top, BAR, 0], ...(b === verge ? [strip] : [])], svg.querySelector(`.fill[data-bar="${b.id}"]`));
+    clip(`bar-reveal-${b.id}`, [["run", b.x, 0, 0, VIEW.h]], svg.querySelector(`.reveal[data-bar="${b.id}"]`));
     const t = svg.querySelector(`.value[data-bar="${b.id}"] text`), box = t.getBBox();
     clip(`bar-shown-${b.id}`, [["shown", 0, box.y - 4, 0, box.height + 8]], svg.querySelector(`.value[data-bar="${b.id}"]`));
   }
@@ -143,24 +133,21 @@ function frame() {
   sequenceClips(svg, playing);
   svg.querySelector(".axis").style.opacity = t < 0 ? "" : extendP(t);
   if (!playing) return;
-  const s = penAt(t), done = t >= PEN.ms;
+  const x = penAt(t), done = t >= PEN.ms;
   const set = (sel, k, v) => svg.querySelector(sel).setAttribute(k, f1(v));
-  // What the pen has passed of each fill: NXP's band left to right, the riser's band climbing with the
-  // pen, Verge's band left to right; everything once the pen is done.
-  set(`#bar-reveal-nxp .run`, "width", done ? BAR : Math.max(0, Math.min(BAR, lowX(s) - nxp.x)));
-  set(`#bar-reveal-verge .run`, "width", done ? BAR : Math.max(0, Math.min(BAR, highX(s) - verge.x)));
-  const climbTop = LOWLINE - riseP(s) * (LOWLINE - verge.top);
-  set(`#bar-reveal-verge .climb`, "y", climbTop);
-  set(`#bar-reveal-verge .climb`, "height", s <= RUN_LOW ? 0 : LOWLINE - climbTop);
+  // What the pen has passed of each fill, left of it; everything once the pen is done. Verge's takes
+  // the riser's band along with its run.
+  for (const b of bars) set(`#bar-reveal-${b.id} .run`, "width", done ? BAR : Math.max(0, Math.min(BAR, x - b.x)));
   // How far down each fill reaches: the same depth under each run, and the riser's band as deep under
   // NXP's run, so the fill's lower edge keeps the step's shape.
   const depth = BAND + (TALL - BAND) * extendP(t);
   for (const b of bars) set(`#bar-grow-${b.id} .grow`, "height", Math.min(depth, b.height));
   set(`#bar-grow-verge .strip`, "height", Math.min(nxp.top + depth, BASE) - verge.top);
   // Values, a whole character at a time as the pen passes along their bar's run.
-  for (const [b, x] of [[nxp, lowX(s)], [verge, highX(s)]]) {
-    const edges = svg.querySelector(`.value[data-bar="${b.id}"] text`).dataset.edges.split(" ").map(Number).filter((e) => done || e <= x + 3);
-    set(`#bar-shown-${b.id} .shown`, "width", edges.length ? Math.max(...edges) : 0);
+  for (const b of bars) {
+    const value = svg.querySelector(`.value[data-bar="${b.id}"] text`).dataset;
+    const passed = value.edges.split(" ").filter((e) => done || Number(e) <= x).length;
+    set(`#bar-shown-${b.id} .shown`, "width", passed ? Number(value.reach.split(" ")[passed - 1]) : 0);
   }
 }
 
