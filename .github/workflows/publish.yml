@@ -24,7 +24,7 @@ jobs:
       ZOLA_SHA256: 8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4
       # tickwave's commit for the version config.toml's `tickwave` names, whose command line
       # decodes what the pages cite.
-      TICKWAVE_REV: 0928a8b7d499f55f1ccb18457f2af7a7fd751448
+      TICKWAVE_REV: 6d1ac19442a920352771258db11d0d12e69238ab
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
