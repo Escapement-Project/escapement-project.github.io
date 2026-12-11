@@ -301,6 +301,12 @@ Patterns, as stroke dash arrays at a 2 px line:
 | `--dash-reference` | `8 3 2 3` | a reference probe |
 | `--capture-opacity`, `--capture-width` | 60 %, 1.5 px | a run under energy capture |
 | `--dash-capture-second` | `12 4` | a second run of one build under energy capture; the first keeps the build's pattern |
+| `--dash-overlay-2` | `6 2 6 6` | the second trace in a row that overlays several |
+| `--dash-overlay-3` | `6 2 2 2 2 2` | that row's third trace |
+| `--dash-overlay-4` | `2 2 2 2 2 6` | that row's fourth trace |
+
+The overlay patterns say only where a trace sits in its row. tickwave draws them where the
+recording gives a trace no pattern of its own.
 
 ## Code
 
