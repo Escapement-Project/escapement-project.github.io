@@ -23,6 +23,7 @@
   // The section in view is the last one whose heading has passed a reading line: a little under
   // whatever stays at the top of the window (the header wide, the bar narrow).
   const mark = () => {
+    if (!spots.length) return;
     const top = narrow.matches ? bar.getBoundingClientRect().bottom
       : document.querySelector("header").getBoundingClientRect().bottom;
     const line = Math.max(0, top) + Math.min(120, innerHeight * 0.2);
