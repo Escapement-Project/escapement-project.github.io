@@ -40,12 +40,15 @@
       if (h.getBoundingClientRect().top <= line) here = a;
       else break;
     }
-    // At the page's foot a short last section's heading never reaches the line. There the section in
-    // view is the one the reader followed a link to, where its heading shows, or else the last.
-    if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
-      const followed = spots.find(([a, h]) => a.hash === location.hash && h.getBoundingClientRect().top >= top);
-      here = (followed || spots.at(-1))[0];
-    }
+    // A followed link lands its heading at the top, where the next heading can be within the line too.
+    // The followed section is the one in view while its heading shows and has reached the line. At the
+    // page's foot a short last section's heading never reaches the line, so there the followed section
+    // wins wherever its heading shows, or else the last. The landing stops on a whole pixel, which can
+    // leave the heading up to 1 px under the top.
+    const foot = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const followed = spots.find(([a, h]) => a.hash === location.hash && h.getBoundingClientRect().top >= top - 1);
+    if (followed && (foot || followed[1].getBoundingClientRect().top <= line)) here = followed[0];
+    else if (foot) here = spots.at(-1)[0];
     for (const [a] of spots) {
       if (a === here) a.setAttribute("aria-current", "location");
       else a.removeAttribute("aria-current");
