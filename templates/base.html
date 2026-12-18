@@ -17,6 +17,10 @@
 {# Each sheet and script carries its content's hash, so a browser never pairs a new page with a
    stale copy. #}
 <link rel="stylesheet" href="{{ get_url(path='tokens.css', cachebust=true) }}">
+{# Firefox never starts a fallback face while its web font loads, so until Martian Mono arrives code
+   would set in plain monospace and its paragraphs would re-wrap. The code face's fallback fits it
+   exactly. Hanken's and Saira's fit only on average, so starting them can re-wrap other lines. #}
+<script>for (const f of document.fonts) if (f.family === "Martian Mono fallback" && f.stretch === "100%") f.load();</script>
 <link rel="stylesheet" href="{{ get_url(path='base.css', cachebust=true) }}">
 <link rel="stylesheet" href="{{ get_url(path='site.css', cachebust=true) }}">
 {% block icon %}<link rel="icon" href="{{ get_url(path='favicon.ico') }}">{% endblock icon %}
