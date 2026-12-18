@@ -32,6 +32,12 @@
       if (h.getBoundingClientRect().top <= line) here = a;
       else break;
     }
+    // At the page's foot a short last section's heading never reaches the line. There the section in
+    // view is the one the reader followed a link to, where its heading shows, or else the last.
+    if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
+      const followed = spots.find(([a, h]) => a.hash === location.hash && h.getBoundingClientRect().top >= top);
+      here = (followed || spots.at(-1))[0];
+    }
     for (const [a] of spots) {
       if (a === here) a.setAttribute("aria-current", "location");
       else a.removeAttribute("aria-current");
