@@ -201,7 +201,8 @@ uv run design/build.py --check ../mculink-bench/page/tokens.css ../mculink-bench
     ../mculink-bench/page/dial.svg ../mculink-bench/page/favicon-verge.ico \
     ../mculink-bench/page/base.css ../mculink-bench/page/header.html ../mculink-bench/page/header-verge.html \
     ../mculink-bench/page/footer.html ../mculink-bench/page/face.js ../mculink-bench/page/header.js \
-    ../verge/gui/src/tokens.rs ../verge/gui/fonts/*.ttf ../verge/gui/fonts/*-OFL.txt ../verge/gui/icons/*.png \
+    ../verge/gui/icons/*.png ../tickwave/crates/desktop/src/tokens.rs \
+    ../tickwave/crates/desktop/fonts/*.ttf ../tickwave/crates/desktop/fonts/*-OFL.txt \
     ../tickwave/site/tokens.css ../tickwave/site/fonts/* ../tickwave/site/dial.svg \
     ../tickwave/site/base.css ../tickwave/site/header.html \
     ../tickwave/site/footer.html ../tickwave/site/face.js ../tickwave/site/header.js \
@@ -217,8 +218,9 @@ The copies:
   `page/header.html`, `page/header-verge.html`, `page/footer.html`, `page/face.js` and
   `page/header.js`. The page inlines all but the fonts, so after updating a copy, rebuild the page.
   `page/build.py --check` fails while the page still carries the old one.
-- verge-gui in verge: `gui/src/tokens.rs`, the fixed fonts and their licences in `gui/fonts/`, and
-  the app icon's PNGs in `gui/icons/`.
+- verge-gui in verge: the app icon's PNGs in `gui/icons/`.
+- tickwave's desktop crate, `crates/desktop`, which gives verge-gui and tickwave's own viewer their
+  colours and fonts: `src/tokens.rs`, and the fixed fonts and their licences in `fonts/`.
 - tickwave's site: `site/tokens.css`, the web fonts and their licences in `site/fonts/`,
   `site/dial.svg`, its favicon `site/favicon-tickwave.ico` from `out/icons/`, its link preview
   `site/card-tickwave.png` from `out/cards/`, its mark `site/tickwave.svg` from `marks/`, the mark's
@@ -436,8 +438,9 @@ The build writes the result twice: as `tokens.rs`'s `mark` module for verge-gui,
 comes with its places and widths in its own units: the 64-unit master on its plate, the fitted 24 px
 master, and the landing page's 64-unit box.
 
-To change the timing, edit `tokens.toml` and rebuild, then copy `tokens.rs` into verge. `--check`
-reports the copy until then.
+To change the timing, edit `tokens.toml` and rebuild, then copy `tokens.rs` into tickwave's
+`crates/desktop`. `--check` reports the copy until then. verge-gui takes it from the tickwave
+release that carries it.
 
 tickwave's mark moves on the landing page's tickwave plate and on tickwave's page. The time axis
 zooms in on one rising edge, which glides to the middle, until it is the only edge in view: the
