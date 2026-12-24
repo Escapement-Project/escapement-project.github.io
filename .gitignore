@@ -4,3 +4,4 @@ public/
 static/verge/measurements
 # Verge's docs, copied from their repositories by .github/verge-docs.py.
 content/verge/docs/
+__pycache__/

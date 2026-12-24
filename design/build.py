@@ -10,7 +10,8 @@ Writes static/tokens.css, the web fonts under static/fonts/, the favicon, the iO
 site's link preview for the site and any page that vendors them; design/out/tokens.rs with the
 fixed font instances under design/out/fonts/ for verge-gui; the icons under design/out/icons/:
 Verge's app icon for each platform, tickwave's icon and the org's avatar; and each published
-repository's social preview under design/out/previews/. The source fonts download once from
+repository's social preview under design/out/previews/. It also draws the probes' boards from
+design/boards.toml into design/out/boards.html and boards.json (board.py). The source fonts download once from
 google/fonts at the commit tokens.toml pins; the marks are design/marks/. The previews also read the
 landing's statement and lede, and the repositories, from content/_index.md.
 
@@ -40,6 +41,8 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from PIL import ImageFont
+
+import board
 
 DESIGN = pathlib.Path(__file__).resolve().parent
 ROOT = DESIGN.parent
@@ -851,6 +854,9 @@ def build(tokens, out_root):
     write_text(out_root / "design" / "out" / "mark.json", json.dumps(page, separators=(",", ":")) + "\n")
     write_text(out_root / "design" / "out" / "tickwave-mark.json",
                json.dumps(tickwave_motion(tokens), separators=(",", ":")) + "\n")
+    boards = tomllib.loads((DESIGN / "boards.toml").read_text())
+    write_text(out_root / "design" / "out" / "boards.html", board.drawings(boards))
+    write_text(out_root / "design" / "out" / "boards.json", board.lookup(boards))
     icons(tokens, out_root)
     previews(tokens, out_root)
 

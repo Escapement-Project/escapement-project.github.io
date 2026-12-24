@@ -1,3 +1,5 @@
+design/out/boards.html
+design/out/boards.json
 design/out/cards/card-tickwave.png
 design/out/fonts/HankenGrotesk-Medium.ttf
 design/out/fonts/HankenGrotesk-Regular.ttf
