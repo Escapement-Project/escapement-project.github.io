@@ -206,9 +206,13 @@ for weight, doc in enumerate(docs, 1):
         "weight": weight,
         "template": "verge-doc.html",
     }
+    if "was" in doc:
+        meta["aliases"] = [f"verge/docs/{name}" for name in doc["was"]]
     extra = {"group": doc["group"], "source": f"{GITHUB}/{doc['repo']}/blob/HEAD/{doc['path']}", "repo": doc["repo"]}
     if doc["inside"]:
         extra["inside"] = True
+    if doc.get("board"):
+        extra["board"] = True
     if "search_title" in doc:
         extra["search_title"] = doc["search_title"]
     # A JSON string is a valid TOML basic string.

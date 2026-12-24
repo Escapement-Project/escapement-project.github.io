@@ -59,11 +59,19 @@
   </div>
 </section>
 
-{% include "partials/board.html" %}
+{#- Both boards in small, leading to the page that has every pin. That page took the drawing over, so an
+    address such as #pro-J4 goes there. #}
+<script>if (/^#(board$|pro-|mcu-link-)/.test(location.hash)) location.replace({{ get_url(path='@/verge/docs/pins-and-jumpers.md') | json_encode() | safe }} + location.hash)</script>
+<section id="boards">
+  <div class="wrap">
+    <div class="head"><h2><a href="{{ get_url(path='@/verge/docs/pins-and-jumpers.md') }}">Pins and jumpers</a></h2><p class="kicker">What every connector, jumper and light on both probes is for</p></div>
+    <a class="board picture" href="{{ get_url(path='@/verge/docs/pins-and-jumpers.md') }}" aria-label="Pins and jumpers of both probes">{{ load_data(path="design/out/boards.html", format="plain") | trim | replace(from='id="board-', to='data-board="') | replace(from='role="img"', to='aria-hidden="true"') | safe }}</a>
+  </div>
+</section>
 
 <section id="probes">
   <div class="wrap">
-    <div class="head"><h2>{% if ",probes," in written %}<a href="{{ get_url(path='@/verge/docs/probes.md') }}">On each probe</a>{% else %}On each probe{% endif %}</h2><p class="kicker">The two probes, not the MCU-Links built into evaluation boards</p></div>
+    <div class="head"><h2>{% if ",pins-and-jumpers," in written %}<a href="{{ get_url(path='@/verge/docs/pins-and-jumpers.md') }}">On each probe</a>{% else %}On each probe{% endif %}</h2><p class="kicker">The two probes, not the MCU-Links built into evaluation boards</p></div>
     <div class="scroll-x"><table class="probes">
       <thead><tr><th scope="col"></th><th scope="col">Standalone MCU-Link</th><th scope="col">MCU-Link Pro</th></tr></thead>
       <tbody>
@@ -185,4 +193,4 @@
 <script id="mark" type="application/json">{{ load_data(path="design/out/mark.json", format="plain") | trim | safe }}</script>
 <script id="data" type="application/json">{{ landing | json_encode() | safe }}</script>
 {% endblock content %}
-{% block scripts %}<script type="module" src="{{ config.base_url | safe }}/tickwave/{{ config.extra.tickwave }}/tickwave-chart.js"></script><script src="{{ get_url(path='js/measured.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/bars.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/load-tickwave.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/mark.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/board.js', cachebust=true) }}" defer></script>{% endblock scripts %}
+{% block scripts %}<script type="module" src="{{ config.base_url | safe }}/tickwave/{{ config.extra.tickwave }}/tickwave-chart.js"></script><script src="{{ get_url(path='js/measured.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/bars.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/load-tickwave.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/mark.js', cachebust=true) }}" defer></script>{% endblock scripts %}

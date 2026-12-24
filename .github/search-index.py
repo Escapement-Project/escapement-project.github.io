@@ -102,7 +102,8 @@ def main():
         for name in re.findall(r'href="[^"]*/verge/docs/([\w-]+)/"', listing):
             if name != "inside" and (docs_dir / name / "index.html").exists():
                 order.setdefault(name, later)
-    on_disk = sorted(p.parent.name for p in docs_dir.glob("*/index.html") if p.parent.name != "inside")
+    on_disk = sorted(p.parent.name for p in docs_dir.glob("*/index.html")
+                     if p.parent.name != "inside" and 'http-equiv="refresh"' not in p.read_text(encoding="utf-8"))
     missing = sorted(set(on_disk) - set(order))
     if missing:
         sys.exit(f"search-index: neither list of docs has {', '.join(missing)}")

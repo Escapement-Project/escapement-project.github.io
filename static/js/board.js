@@ -1,4 +1,4 @@
-// The board section of Verge's page. A signal lights every pin that carries it, on the drawing and in
+// The boards on the docs page Pins and jumpers. A signal lights every pin that carries it, on the drawing and in
 // a list; a part opens its card in the list's place. An address such as #pro-J4 opens that part, so a
 // doc can point at a jumper. What is on each board comes from design/boards.toml, through the page.
 (() => {

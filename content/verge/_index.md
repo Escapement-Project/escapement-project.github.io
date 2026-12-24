@@ -8,6 +8,8 @@ template = "verge.html"
 # the page's address under /verge/docs/; a doc whose file does not exist yet shows as coming.
 # `about` is the line under its link; a group's `about` is its row on the overview. `search_title`,
 # where a doc has one, is its page's <title> in place of `title`, so a search for the task finds it.
+# `was` lists the names a doc's page had before; those addresses lead to it, with their anchor. `board`
+# puts the drawing of both boards (templates/partials/board.html) at the top of the page.
 # A group with `inside = true` is for those who work on the firmware: its docs are listed on the page
 # the doc without a `repo` names, not in the docs' index or beside the other docs, and a search shows
 # them after the rest.
@@ -21,7 +23,7 @@ docs = [
   { name = "wires", title = "Wires and clocks", repo = "mculink-verge", path = "docs/wires.md", about = "SWD, JTAG and cJTAG, the clock you get for the one you ask for, and each wire's limits." },
   { name = "debug-over-cjtag", title = "Debugging over cJTAG", search_title = "Debug a cJTAG chip with an MCU-Link", repo = "verge", path = "docs/debug-over-cjtag.md", about = "Wiring a two-wire JTAG chip, and the build of probe-rs that speaks cJTAG." },
   { name = "trace-and-serial", title = "Trace and serial ports", repo = "mculink-verge", path = "docs/trace-and-serial.md", about = "SWO capture and the target's serial ports." },
-  { name = "probes", title = "Probes and jumpers", repo = "mculink-verge", path = "docs/probes.md", about = "What each probe has, and what each jumper turns off." },
+  { name = "pins-and-jumpers", was = ["probes"], board = true, title = "Pins and jumpers", repo = "mculink-verge", path = "docs/probes.md", about = "Both boards drawn, with every connector, pin, jumper and light: search for ground, reset or J4." },
   { name = "pro", title = "The Pro", repo = "mculink-verge", path = "docs/pro.md", about = "Target supply, DIO pins, the SPI and I2C bridges, and Verge Aux." },
   { name = "energy", title = "Energy capture", repo = "verge", path = "docs/energy.md", about = "Measuring a target's current and energy on the Pro, live or to a file." },
   { name = "verge-command", title = "The verge command", repo = "verge", path = "docs/command.md", about = "Every command, and the doc for each." },

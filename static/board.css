@@ -1,5 +1,4 @@
-/* The board section of Verge's page: the two boards design/board.py draws, and the panel board.js
-   fills. After base.css, whose roles it uses. */
+/* The two boards design/board.py draws, and the panel board.js fills, on the page Pins and jumpers. After base.css, whose roles it uses. */
 .board { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 40px; align-items: start; scroll-margin-top: 16px; }
 .board h3 { font-size: 17px; font-weight: 600; margin: 24px 0 8px; }
 .board ul { list-style: none; margin: 0; padding: 0; }
@@ -159,3 +158,21 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
   .board-figure > svg { max-height: none; }
   .js #board-mcu-link { max-width: 420px; margin: 0 auto; }
 }
+
+/* In a doc the panel is narrow, so a group's name goes above its signals, and where the column has no
+   room for both, the panel goes under the drawing. */
+article.doc .board { grid-template-columns: minmax(0, 1fr); gap: 20px 28px; margin: 20px 0 40px; }
+article.doc .board-figure { position: static; }
+article.doc .board-signals > div { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 0; }
+article.doc .board-signals button { padding: 4px 9px; font-size: 15px; }
+@container (min-width: 740px) {
+  article.doc .board { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  article.doc .board-figure { position: sticky; }
+}
+
+/* Both boards in small, as a link: no labels, no pins to light, at one scale. */
+.board.picture { grid-template-columns: 334fr 772fr; max-width: 640px; gap: 32px; align-items: end; }
+.board.picture svg { display: block; width: 100%; height: auto; }
+.board.picture text:not(.print), .board.picture :is(.lit, .glow) { display: none; }
+.board.picture .part { cursor: inherit; }
+.board.picture:focus-visible { outline: var(--focus-width) solid; outline-offset: 6px; }
