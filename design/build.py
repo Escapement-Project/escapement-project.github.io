@@ -29,7 +29,9 @@ import shutil
 import struct
 import sys
 import tempfile
+import time
 import tomllib
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -305,8 +307,16 @@ def source(entry, key):
     if not local.exists():
         local.parent.mkdir(parents=True, exist_ok=True)
         url = f"https://raw.githubusercontent.com/google/fonts/{entry['commit']}/{urllib.parse.quote(path)}"
-        with urllib.request.urlopen(url) as r:
-            local.write_bytes(r.read())
+        for wait in (5, 20, 60, None):
+            try:
+                with urllib.request.urlopen(url) as r:
+                    local.write_bytes(r.read())
+                break
+            except urllib.error.HTTPError as e:
+                # GitHub turns a busy runner's address away for a while.
+                if e.code != 429 or wait is None:
+                    raise
+                time.sleep(wait)
     return local
 
 
