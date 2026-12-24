@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Moved</title>
+<link rel="canonical" href="{{ url | safe }}">
+<script>location.replace({{ url | json_encode() | safe }} + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0; url={{ url | safe }}">
+<p>This page is now at <a href="{{ url | safe }}">{{ url }}</a>.</p>
+</html>

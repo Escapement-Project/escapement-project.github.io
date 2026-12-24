@@ -19,7 +19,7 @@
   </div>
   <p class="intro">Each doc is written beside the code it describes, in <a href="{{ config.extra.github | safe }}/mculink-verge">mculink-verge</a>, <a href="{{ config.extra.github | safe }}/verge">verge</a> and <a href="{{ config.extra.github | safe }}/verge-probe">verge-probe</a>.</p>
   <div class="found" id="found" role="listbox" aria-label="Sections found" hidden></div>
-  {%- set groups = verge.extra.groups %}{% set level = 2 %}
+  {%- set groups = verge.extra.groups %}{% set inside = false %}{% set level = 2 %}
   {% include "partials/verge-docs.html" %}
 </div>
 {% endblock content %}

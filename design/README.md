@@ -12,7 +12,7 @@ verge-gui share. One source, `tokens.toml`, generates everything else:
 | `design/out/fonts/` | the fixed font files verge-gui embeds |
 | `static/favicon.ico`, `static/apple-touch-icon.png` | the sites' favicon and iOS icon |
 | `static/favicon-verge.ico` | the favicon on Verge's page and docs |
-| `design/out/boards.html`, `design/out/boards.json` | the two probes' boards on Verge's page, and what its script looks pins and parts up in: below |
+| `design/out/boards.html`, `design/out/boards.json` | the two probes' boards on the docs page Pins and jumpers, small on Verge's page, and what their script looks pins and parts up in: below |
 | `design/out/icons/` | Verge's app icon for Linux (SVG and PNGs), Windows (ICO) and macOS (ICNS); tickwave's icon (SVG and PNGs) and its pages' favicon; and the org's avatar |
 | `static/preview.png` | the site's link preview |
 | `static/cards/` | the link previews of Verge's pages and docs, and of the measurements page |
@@ -28,13 +28,14 @@ uv run design/build.py
 The source fonts download once, from google/fonts at the commit `tokens.toml` pins. The icons
 come from the marks in `marks/`. The link previews also read the landing's statement and lede, and
 the repositories, from `content/_index.md`; Verge's description from `content/verge/_index.md`; and
-the landing's headline figure from `data/landing.json`.
+the speed they give from `data/landing.json`.
 
 ## The boards
 
 `boards.toml` holds what is on each probe's board: every connector, jumper, button and light, where it
 sits, what it is for, each pin's name and signals, and the ways a jumper can sit. `board.py` draws both
-boards from it for the board section of Verge's page. `static/js/board.js` finds and lights the pins,
+boards from it, for the docs page Pins and jumpers and, small, for Verge's page. `static/js/board.js` finds and lights the pins,
+`static/js/board-parts.js` says what a part is for beside it, on both pages,
 and `static/board.css` gives the drawing its colours and plays the lights' patterns.
 
 A part has an address on Verge's page, so a doc can point at it: `/verge/#pro-J4` opens the MCU-Link
@@ -188,7 +189,9 @@ A doc page:
 ### The search index
 
 search.js reads `{"docs": [[title, address], ...], "sections": [[doc, id, heading, text], ...]}`
-from the field's `data-index`. The docs are in the index's order, and each doc's sections in page
+from the field's `data-index`. A doc can have a third item, the name of a page that lists docs set
+apart, such as the ones about a product's insides: a search shows those after all the others, under
+that name. The docs are in the index's order, and each doc's sections in page
 order. `doc` is a doc's place in `docs`. Every address is relative to the index file. Each product's
 build writes the index to this definition (the site's is `.github/search-index.py`, run after `zola
 build`):

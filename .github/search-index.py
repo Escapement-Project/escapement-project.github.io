@@ -5,8 +5,9 @@
 #     python3 .github/search-index.py public
 #
 # The index: {"docs": [[title, address], ...], "sections": [[doc, id, heading, text], ...]}, the
-# docs in the order the docs' index lists them, each doc's sections in page order, every address
-# relative to the index's own. search.js reads it.
+# docs in the order the docs' index lists them, then the ones the page "inside" lists. Those have that
+# page's title as a third item, and search.js shows them under it, after the rest. Each doc's sections
+# are in page order, and every address is relative to the index's own.
 import json
 import re
 import sys
@@ -92,25 +93,29 @@ def squash(parts):
 def main():
     public = Path(sys.argv[1])
     docs_dir = public / "verge" / "docs"
-    # The docs' index lists every written doc once, in the order the site groups them.
-    listing = (docs_dir / "index.html").read_text(encoding="utf-8")
-    order = []
-    for name in re.findall(r'href="[^"]*/verge/docs/([\w-]+)/"', listing):
-        if name not in order and (docs_dir / name / "index.html").exists():
-            order.append(name)
-    on_disk = sorted(p.parent.name for p in docs_dir.glob("*/index.html"))
+    # The docs' index and the page of the inside ones list every written doc once between them, in
+    # the order the site groups them.
+    inside = (docs_dir / "inside" / "index.html").read_text(encoding="utf-8")
+    under = squash(re.search(r"<h1>(.*?)</h1>", inside, re.S).group(1).splitlines())
+    order = {}
+    for listing, later in (((docs_dir / "index.html").read_text(encoding="utf-8"), []), (inside, [under])):
+        for name in re.findall(r'href="[^"]*/verge/docs/([\w-]+)/"', listing):
+            if name != "inside" and (docs_dir / name / "index.html").exists():
+                order.setdefault(name, later)
+    on_disk = sorted(p.parent.name for p in docs_dir.glob("*/index.html")
+                     if p.parent.name != "inside" and 'http-equiv="refresh"' not in p.read_text(encoding="utf-8"))
     missing = sorted(set(on_disk) - set(order))
     if missing:
-        sys.exit(f"search-index: the docs' index does not list {', '.join(missing)}")
+        sys.exit(f"search-index: neither list of docs has {', '.join(missing)}")
 
     docs, sections = [], []
-    for n, name in enumerate(order):
+    for n, (name, later) in enumerate(order.items()):
         page = Doc()
         page.feed((docs_dir / name / "index.html").read_text(encoding="utf-8"))
         page.close()
         if not page.title:
             sys.exit(f"search-index: no title in verge/docs/{name}/")
-        docs.append([page.title, f"{name}/"])
+        docs.append([page.title, f"{name}/", *later])
         for sid, heading, parts in page.sections:
             text = squash(parts)
             if sid or text:

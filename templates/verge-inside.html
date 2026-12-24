@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} – {{ config.title }}{% endblock title %}
+{% block description %}{{ page.description }}{% endblock description %}
+{% block og_title %}{{ page.title }}{% endblock og_title %}
+{% block og_description %}{{ page.description }}{% endblock og_description %}
+{% block og_image %}{{ get_url(path='cards/card-verge.png') }}{% endblock og_image %}
+{% block og_image_alt %}{% set verge = get_section(path="verge/_index.md", metadata_only=true) %}{{ config.title }}. Verge. {{ verge.description }}{% endblock og_image_alt %}
+{% block head %}<link rel="stylesheet" href="{{ get_url(path='doc.css', cachebust=true) }}">{% endblock head %}
+{% block icon %}<link rel="icon" href="{{ get_url(path='favicon-verge.ico') }}">{% endblock icon %}
+{% block header %}{% set current = "verge/docs" %}{% include "partials/header.html" %}{% endblock header %}
+{% block content %}
+{%- set verge = get_section(path="verge/_index.md", metadata_only=true) %}
+{%- set_global written = "," %}
+{%- set docs_pages = get_section(path="verge/docs/_index.md") %}
+{%- for p in docs_pages.pages %}{% set_global written = written ~ p.slug ~ "," %}{% endfor %}
+<div class="wrap docs-index">
+  <div class="docs-head">
+    <h1>{{ page.title }}</h1>
+    {% include "partials/find.html" %}
+  </div>
+  <p class="intro">For people who work on the firmware, or want to know why it does what it does. To use Verge you need none of it: that's in <a href="{{ get_url(path='@/verge/docs/_index.md') }}">Verge's docs</a>.</p>
+  <div class="found" id="found" role="listbox" aria-label="Sections found" hidden></div>
+  {%- set groups = verge.extra.groups %}{% set inside = true %}{% set level = 2 %}
+  {% include "partials/verge-docs.html" %}
+</div>
+{% endblock content %}
+{% block scripts %}<script src="{{ get_url(path='js/search.js', cachebust=true) }}" defer></script>{% endblock scripts %}

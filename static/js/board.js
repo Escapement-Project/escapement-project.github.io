@@ -1,4 +1,4 @@
-// The board section of Verge's page. A signal lights every pin that carries it, on the drawing and in
+// The boards on the docs page Pins and jumpers. A signal lights every pin that carries it, on the drawing and in
 // a list; a part opens its card in the list's place. An address such as #pro-J4 opens that part, so a
 // doc can point at a jumper. What is on each board comes from design/boards.toml, through the page.
 (() => {
@@ -6,17 +6,15 @@ const root = document.querySelector(".board");
 const { signals, boards } = JSON.parse(document.getElementById("boards").textContent);
 const $ = (selector, within = root) => within.querySelector(selector);
 const $$ = (selector, within = root) => [...within.querySelectorAll(selector)];
-const el = (tag, props, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
+const { el, code, title, heading, pinAt, tipIn } = BoardParts;
 const find = $(".board-find"), look = $(".board-look"), card = $(".board-card"), list = $(".board-parts"), where = $(".board-where");
 const figure = $(".board-figure"), tip = $(".board-tip");
 const [signalsHead, listHead] = $$("h3", look);
 
 let board, signal = "", open = null;                  // the board shown, the signal lit, the part whose card is open
 const drawing = () => $(`#board-${board.id}`);
-const title = (part) => part.group || part.ref;
 const carries = (part) => part.pins.filter((pin) => pin.tags.includes(signal));
 const together = (part) => part.group ? board.parts.filter((p) => p.group === part.group) : [part];
-const code = (text) => text.split("`").map((s, i) => i % 2 ? el("code", { textContent: s }) : s);
 const label = (part) => el("span", { className: "board-part", textContent: title(part) });
 
 // Brightness over time, up is bright. board.css has a pattern of each name.
@@ -40,22 +38,7 @@ function show(parts, pin = () => false) {
 const fit = (part, at) => { for (const p of together(part)) for (const cap of $$(`[data-ref="${p.ref}"] .jumper`, drawing())) cap.classList.toggle("on", cap.matches(`.at-${at}`)); };
 const showSignal = () => show(signal ? board.parts.filter((p) => carries(p).length) : [], (g) => !!signal && g.dataset.tags.split(" ").includes(signal));
 
-// "J4: update jumper (ISP)". A name that starts with an acronym or a part number keeps its capital.
-const heading = (part) => `${title(part)}: ${/^[A-Z]{2}|^[A-Z]\w*\d/.test(part.name) ? part.name : part.name[0].toLowerCase() + part.name.slice(1)}`;
-
-// The tip beside a part: what it is for, and the pin or the light under the pointer.
-function hint(part, pin) {
-  tip.hidden = !part;
-  if (!part) return;
-  const light = part.shape === "leds" && pin?.note;
-  tip.replaceChildren(el("b", { textContent: light ? [pin.name, pin.n].filter(Boolean).join(", ") : heading(part) }), el("p", {}, ...code(light || part.what)));
-  if (!light && pin?.name) tip.append(el("p", {}, el("b", { textContent: `Pin ${pin.n}` }), ` ${pin.name}. ${pin.note}`));
-  const at = figure.getBoundingClientRect(), box = $(`[data-ref="${part.ref}"]`, drawing()).getBoundingClientRect();
-  const left = box.left - at.left + (box.width - tip.offsetWidth) / 2;
-  const below = box.bottom + 8 + tip.offsetHeight < innerHeight;
-  tip.style.left = `${Math.max(0, Math.min(at.width - tip.offsetWidth, left))}px`;
-  tip.style.top = `${(below ? box.bottom + 8 : box.top - 8 - tip.offsetHeight) - at.top}px`;
-}
+const showTip = tipIn(figure), hint = (part, pin) => showTip(part, pin, drawing());
 
 function draw() {
   hint();
@@ -221,9 +204,9 @@ const partOf = (e) => board.parts.find((p) => p.ref === e.target.closest("[data-
 figure.addEventListener("pointerover", (e) => {
   if (open) point(e.target.closest(".part.on .pin")?.dataset.pin);
   if (e.pointerType === "touch") return;                // a tap opens the card
-  const part = partOf(e), id = e.target.closest(".pin")?.dataset.pin;
+  const part = partOf(e);
   // The open part's card says it already.
-  hint(open && part && together(open).includes(part) ? null : part, part?.pins.find((pin) => `${part.ref}.${pin.n}` === id));
+  hint(open && part && together(open).includes(part) ? null : part, pinAt(part, e));
 });
 figure.addEventListener("pointerleave", () => hint());
 figure.addEventListener("click", (e) => {
