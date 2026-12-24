@@ -61,9 +61,9 @@
     <div class="head"><h2>What it works with</h2></div>
     <dl class="doc-rows">
       <div><dt>Probes</dt><dd>The MCU-Link and MCU-Link Pro that NXP sells on their own. If your MCU-Link is part of an evaluation board, Verge won't run on it.</dd></div>
-      <div><dt>Debuggers</dt><dd>Any that works with CMSIS-DAP probes, such as <a href="https://probe.rs">probe-rs</a>, OpenOCD, pyOCD, Keil MDK and IAR Embedded Workbench. We use probe-rs, which also works in VS Code. Tools that only take a J-Link won't work.</dd></div>
-      <div><dt>Chips</dt><dd>The ones your debugger knows, over SWD or JTAG. We've used TI's MSPM0L1306 and CC1312R1, and ST's STM32U575.</dd></div>
-      <div><dt>Your computer</dt><dd>Windows, macOS, or Linux on a PC or a 64-bit ARM board such as a Raspberry Pi.</dd></div>
+      <div><dt>Debuggers</dt><dd>Any that works with CMSIS-DAP probes, such as <a href="https://probe.rs">probe-rs</a>, OpenOCD, pyOCD, Keil MDK and IAR Embedded Workbench. PlatformIO and the Arduino IDE can use one too, <a href="{{ get_url(path='@/verge/docs/load-and-debug.md') }}#other-debuggers">for many boards</a>. We use probe-rs, which also works in VS Code. Tools that only take a J-Link won't work.</dd></div>
+      <div><dt>Chips</dt><dd>The ones your debugger knows, over SWD or JTAG. We've used TI's MSPM0L1306 and CC1312R1, and ST's STM32U575. probe-rs also knows the STM32F103 on a Blue Pill, the RP2040 on a Raspberry Pi Pico, and many more.</dd></div>
+      <div><dt>Your computer</dt><dd>Windows, macOS, or Linux on a PC or a 64-bit ARM board such as a Raspberry Pi. We haven't tried a Mac with a real probe yet.</dd></div>
     </dl>
   </div>
 </section>
