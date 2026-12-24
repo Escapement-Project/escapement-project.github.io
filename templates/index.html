@@ -46,7 +46,7 @@
     <div class="app"><a class="plate" data-mark="tickwave" href="{{ config.base_url | safe }}/tickwave/" tabindex="-1" aria-hidden="true">{{ load_data(path="design/marks/tickwave.svg", format="plain") | trim | replace(from="<svg ", to='<svg width="40" height="40" aria-hidden="true" fill="currentColor" ') | safe }}</a><div><h2 class="name"><a href="{{ config.base_url | safe }}/tickwave/">tickwave</a></h2><p>Web viewer for mixed-signal captures</p></div></div>
     <div class="two">
       <div>
-        <p>tickwave shows a logic analyser's recording on a web page, so you can zoom in and see every edge. Open one of your own from Saleae Logic, sigrok or a VCD file. Your browser does the work, and nothing is uploaded.</p>
+        <p>tickwave shows a logic analyser's recording on a web page, so you can zoom in and see every edge. Open one of your own: an export from Saleae Logic 2, a sigrok session or a VCD file. Your browser does the work, and nothing is uploaded.</p>
         <p class="ways"><a href="{{ config.base_url | safe }}/tickwave/open.html">Open a recording</a> <a href="{{ config.base_url | safe }}/tickwave/">More about tickwave</a></p>
       </div>
       {#- One read from the recording Verge's page cites, as tickwave shows a stretch of wire beside the

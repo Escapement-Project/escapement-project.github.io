@@ -44,10 +44,10 @@ docs = [
 title = "Build on it"
 about = "Drive the probe from your own program, or change the firmware."
 docs = [
+  { name = "own-program", title = "Use it from your own program", search_title = "Control an MCU-Link from Python, Rust or USB", repo = "verge", path = "docs/own-program.md", about = "Drive the probe from Python or any language, from Rust, or with raw USB commands." },
   { name = "host-interface", title = "Host interface", repo = "mculink-verge", path = "docs/host-interface.md", about = "How the probe identifies itself, its vendor commands, Verge Aux and the energy stream." },
   { name = "library", title = "The verge-probe library", repo = "verge-probe", path = "docs/library.md", about = "Finding probes, debugging with Verge's commands beside probe-rs, and the Pro's supply, pins, bridges and energy, from Rust." },
-  { name = "building-the-firmware", title = "Building the firmware", repo = "mculink-verge", path = "README.md", about = "Building, checking and releasing mculink-verge, and what a failure looks like." },
-  { name = "building-verge", title = "Building verge", repo = "verge", path = "README.md", about = "Building verge and making its releases." },
+  { name = "change-the-firmware", was = ["building-the-firmware", "building-verge"], title = "Change the firmware", search_title = "Build and change the MCU-Link's firmware", repo = "mculink-verge", path = "docs/change-the-firmware.md", about = "Build Verge, put your build on a probe, and get back to a release." },
   { name = "inside", title = "How Verge works inside", about = "The firmware's design, one page a subject, and the log of what the bench measured." },
 ]
 
@@ -64,6 +64,7 @@ docs = [
   { name = "cjtag", title = "cJTAG", repo = "mculink-verge", path = "CJTAG.md", about = "cJTAG as the firmware uses it: the standard, the wire, and ARM's paths." },
   { name = "boards", title = "Boards", repo = "mculink-verge", path = "BOARDS.md", about = "Both boards' pins and straps, and the Pro's circuits." },
   { name = "stacks", title = "Stacks", repo = "mculink-verge", path = "STACK.md", about = "Where each core's stack sits, and how an overflow is caught." },
+  { name = "testing", title = "Testing", repo = "mculink-verge", path = "TESTING.md", about = "What each check of the firmware looks for, and what to suspect when a build misbehaves." },
   { name = "cjtag-targets", title = "cJTAG targets", repo = "mculink-verge", path = "docs/cjtag-targets.md", about = "Bringing up a TI cJTAG target: power, the activation, other formats and detach." },
 ]
 
