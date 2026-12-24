@@ -12,13 +12,14 @@ verge-gui share. One source, `tokens.toml`, generates everything else:
 | `design/out/fonts/` | the fixed font files verge-gui embeds |
 | `static/favicon.ico`, `static/apple-touch-icon.png` | the sites' favicon and iOS icon |
 | `static/favicon-verge.ico` | the favicon on Verge's page and docs |
+| `design/out/boards.html`, `design/out/boards.json` | the two probes' boards on Verge's page, and what its script looks pins and parts up in: below |
 | `design/out/icons/` | Verge's app icon for Linux (SVG and PNGs), Windows (ICO) and macOS (ICNS); tickwave's icon (SVG and PNGs) and its pages' favicon; and the org's avatar |
 | `static/preview.png` | the site's link preview |
 | `static/cards/` | the link previews of Verge's pages and docs, and of the measurements page |
 | `design/out/cards/` | the link preview of tickwave's pages, which tickwave's site copies |
 | `design/out/previews/` | each repository's social preview, to upload on GitHub |
 
-Edit `tokens.toml`, then rebuild:
+Edit `tokens.toml`, or `boards.toml` for the boards, then rebuild:
 
 ```sh
 uv run design/build.py
@@ -28,6 +29,19 @@ The source fonts download once, from google/fonts at the commit `tokens.toml` pi
 come from the marks in `marks/`. The link previews also read the landing's statement and lede, and
 the repositories, from `content/_index.md`; Verge's description from `content/verge/_index.md`; and
 the landing's headline figure from `data/landing.json`.
+
+## The boards
+
+`boards.toml` holds what is on each probe's board: every connector, jumper, button and light, where it
+sits, what it is for, each pin's name and signals, and the ways a jumper can sit. `board.py` draws both
+boards from it for the board section of Verge's page. `static/js/board.js` finds and lights the pins,
+and `static/board.css` gives the drawing its colours and plays the lights' patterns.
+
+A part has an address on Verge's page, so a doc can point at it: `/verge/#pro-J4` opens the MCU-Link
+Pro's update jumper, and `/verge/#mcu-link-J3` the MCU-Link's.
+
+What the lights say follows Verge's firmware (`src/led.h` and `src/led.c` in mculink-verge). Change
+both together: the meanings are in `boards.toml`, the patterns' periods in `board.css`.
 
 ## Shared files
 
@@ -271,6 +285,9 @@ Every text role (`ink`, `ink-2` and both status inks) keeps at least 4.5:1 on pa
 and sunken, in both faces. In each status pair, the ink is for text and lines, and the fill for
 areas. A status colour always comes with an icon or words, because fault and attention sit close:
 10.3 apart in normal vision and 2.1 under deuteranopia by day (OKLab ΔE ×100).
+
+On the boards, lume marks what is lit: a signal's pins and its button, a green light, and a fitted
+jumper. A red light takes the fault fill, as its own colour rather than a status.
 
 Interaction has no hue. Focus is a 2 px ink ring. What the pointer is on gets a wash of ink at
 12 % (`--wash`), and what is selected an ink fill with page text.

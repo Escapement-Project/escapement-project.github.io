@@ -7,7 +7,8 @@
 {% block og_image_alt %}{% set verge = get_section(path="verge/_index.md", metadata_only=true) %}{{ config.title }}. Verge. {{ verge.description }}{% endblock og_image_alt %}
 {% block icon %}<link rel="icon" href="{{ get_url(path='favicon-verge.ico') }}">{% endblock icon %}
 {# tickwave's sheet lays a recording's row out before tickwave.js defines its view. #}
-{% block head %}<link rel="stylesheet" href="{{ config.base_url | safe }}/tickwave/{{ config.extra.tickwave }}/tickwave.css">{% endblock head %}
+{% block head %}<link rel="stylesheet" href="{{ config.base_url | safe }}/tickwave/{{ config.extra.tickwave }}/tickwave.css">
+<link rel="stylesheet" href="{{ get_url(path='board.css', cachebust=true) }}">{% endblock head %}
 {% block header %}{% set current = "verge" %}{% include "partials/header.html" %}{% endblock header %}
 {% block content %}
 {%- set landing = load_data(path="data/landing.json") %}{% set h = landing.headline %}
@@ -57,6 +58,8 @@
     </div>
   </div>
 </section>
+
+{% include "partials/board.html" %}
 
 <section id="probes">
   <div class="wrap">
@@ -182,4 +185,4 @@
 <script id="mark" type="application/json">{{ load_data(path="design/out/mark.json", format="plain") | trim | safe }}</script>
 <script id="data" type="application/json">{{ landing | json_encode() | safe }}</script>
 {% endblock content %}
-{% block scripts %}<script type="module" src="{{ config.base_url | safe }}/tickwave/{{ config.extra.tickwave }}/tickwave-chart.js"></script><script src="{{ get_url(path='js/measured.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/bars.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/load-tickwave.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/mark.js', cachebust=true) }}" defer></script>{% endblock scripts %}
+{% block scripts %}<script type="module" src="{{ config.base_url | safe }}/tickwave/{{ config.extra.tickwave }}/tickwave-chart.js"></script><script src="{{ get_url(path='js/measured.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/bars.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/load-tickwave.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/mark.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/board.js', cachebust=true) }}" defer></script>{% endblock scripts %}
