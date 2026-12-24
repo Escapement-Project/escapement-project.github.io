@@ -200,6 +200,7 @@ function pick(part) {
   draw();
   const target = open ? $(".board-back") : $(`[data-ref="${together(from)[0].ref}"]`, list) || find;
   target.focus({ preventScroll: true });
+  if (!open) settle();                                 // the row it goes back to doesn't light its part again
   const { top } = target.getBoundingClientRect(), header = document.querySelector("header").getBoundingClientRect().bottom;
   if (top < header || top > innerHeight - 120) (open ? card : target).scrollIntoView({ block: open ? "start" : "center" });
 }
@@ -231,12 +232,14 @@ list.addEventListener("pointerleave", settle);
 list.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) preview(e); });
 list.addEventListener("focusout", settle);
 find.addEventListener("input", () => { signal = ""; draw(); });
-root.addEventListener("keydown", (e) => {
+// Escape goes back wherever the focus is, but only with the board in sight: going back can scroll to it.
+document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.defaultPrevented) return;
-  if (!tip.hidden) hint();
-  else if (open) pick(null);
-  else if (find.value || signal) { find.value = signal = ""; draw(); }
-  else return;
+  const { top, bottom } = root.getBoundingClientRect();
+  if (bottom < 0 || top > innerHeight || (tip.hidden && !open && !signal && !find.value)) return;
+  if (open) pick(null);
+  else if (signal || find.value) { find.value = signal = ""; draw(); }
+  else hint();
   e.preventDefault();
 });
 for (const input of $$("[name=board]")) input.onchange = () => { board = boards.find((b) => b.id === input.value); open = null; draw(); };
