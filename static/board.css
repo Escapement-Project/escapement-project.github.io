@@ -83,13 +83,16 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
 .board-find::placeholder { color: var(--ink-2); opacity: 1; }
 .board-find::-webkit-search-cancel-button { display: none; }
 .board-find:focus-visible { outline: var(--focus-width) solid var(--ink); outline-offset: 2px; }
-.board-signals { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A row for each group, its name in the same column as the names in the lists below. */
+.board-signals > div { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 8px; padding: 8px; align-items: baseline; }
+.board-signals > * + div { border-top: 1px solid var(--hair); }
+.board-signals > div > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .board-signals button { padding: 5px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
 .board-signals button[aria-pressed="true"] { background: var(--lume); color: var(--on-lume); border-color: var(--on-lume); }
 .board-part { font: var(--figures-weight) 15px/1.8 var(--font-figures); }
 .board :is(.board-where li, .board-parts button) { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 8px; width: 100%; padding: 7px 8px; text-align: left; }
 .board :is(.board-where, .board-parts) li + li { border-top: 1px solid var(--hair); }
-.board-where:not(:empty) { margin-top: 14px; }
+.board-where:not(:empty) { margin-bottom: 12px; border-radius: 6px; background: var(--surface); }
 .board .board-parts button { border: 0; background: none; }
 .board .board-parts button:hover { background: var(--wash); }
 

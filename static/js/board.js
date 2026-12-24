@@ -67,23 +67,31 @@ function draw() {
   if (open) { fill(open); show(together(open)); return; }
   const words = find.value.trim().toLowerCase();
   const here = signals.filter(([id]) => board.parts.some((p) => p.pins.some((pin) => pin.tags.includes(id))));
-  const hits = words ? here.filter(([, name, also]) => name.toLowerCase().includes(words) || also.split(" ").some((w) => w.startsWith(words))) : here;
+  const hits = words ? here.filter(([, , name, also]) => name.toLowerCase().includes(words) || also.split(" ").some((w) => w.startsWith(words))) : here;
   // A search that means one signal lights it.
   if (words && !hits.some(([id]) => id === signal)) signal = hits[0]?.[0] ?? "";
   if (!here.some(([id]) => id === signal)) signal = "";
   signalsHead.hidden = !hits.length;
-  $(".board-signals").replaceChildren(...hits.map(([id, name]) => {
+  const chip = ([id, , name]) => {
     const b = el("button", { type: "button", textContent: name, onclick: () => { signal = signal === id ? "" : id; draw(); $(`[data-signal="${id}"]`).focus(); } });
     b.dataset.signal = id;
     b.setAttribute("aria-pressed", id === signal);
     return b;
+  };
+  // Where the lit signal is stands under its own group, near the press that lit it.
+  const groups = [...new Set(hits.map(([, group]) => group))], lit = hits.find(([id]) => id === signal)?.[1] ?? groups.at(-1);
+  $(".board-signals").replaceChildren(...groups.flatMap((group) => {
+    const row = el("div", {}, el("span", { textContent: group }), el("div", {}, ...hits.filter((s) => s[1] === group).map(chip)));
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", group);
+    return group === lit ? [row, where] : [row];
   }));
   // A pin the data calls easy to clip onto comes first.
   const rank = (p) => carries(p).some((pin) => pin.note.startsWith("Easy")) ? 0 : 1;
   where.replaceChildren(...board.parts.filter((p) => signal && carries(p).length).sort((a, b) => rank(a) - rank(b)).map((p) => {
     const pins = carries(p), note = pins.length === 1 ? pins[0].note : "";
     return el("li", {}, label(p), el("span", {}, `${pins.length > 1 ? "pins" : "pin"} ${pins.map((pin) => pin.n).join(", ")} `,
-      el("span", { className: "quiet", textContent: `${note} ${p.name}`.trim() })));
+      el("span", { className: "quiet", textContent: note ? `${p.name}. ${note}` : p.name })));
   }));
   const text = (p) => [title(p), p.ref, p.name, p.what, p.words, p.shape === "leds" && `led light ${p.pins.map((pin) => `${pin.n} ${pin.name}`).join(" ")}`].join(" ").toLowerCase();
   const parts = board.parts.filter((p) => together(p)[0] === p && text(p).includes(words));
