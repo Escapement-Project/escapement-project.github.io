@@ -90,6 +90,10 @@ function draw() {
   const rank = (p) => carries(p).some((pin) => pin.note.startsWith("Easy")) ? 0 : 1;
   where.replaceChildren(...board.parts.filter((p) => signal && carries(p).length).sort((a, b) => rank(a) - rank(b)).map((p) => {
     const pins = carries(p), note = pins.length === 1 ? pins[0].note : "";
+    // Pins that do different jobs, as SPI's do, are told apart, and lit on the connector.
+    if (new Set(pins.map((pin) => pin.name)).size > 1) return el("li", {}, label(p), el("div", {}, el("span", { className: "quiet", textContent: p.name }),
+      ...pins.map((pin) => el("div", {}, `pin ${pin.n} ${pin.name} `, el("span", { className: "quiet", textContent: pin.note })))),
+      el("div", {}, face(p, { lit: pins }), p.look ? el("p", { className: "quiet", textContent: p.look }) : ""));
     return el("li", {}, label(p), el("span", {}, `${pins.length > 1 ? "pins" : "pin"} ${pins.map((pin) => pin.n).join(", ")} `,
       el("span", { className: "quiet", textContent: note ? `${p.name}. ${note}` : p.name })));
   }));
@@ -126,9 +130,10 @@ function fill(part) {
   }))));
 }
 
-// A connector's pins as they sit on the board, with a jumper over the ones it joins. A column with
-// nothing connected is narrower, which leaves the others room for their names.
-function face(part, joined = []) {
+// A connector's pins as they sit on the board, with a jumper over the ones it joins, or some lit and the
+// rest only numbered. A column with nothing connected is narrower, which leaves the others room for
+// their names.
+function face(part, { joined = [], lit } = {}) {
   const line = (axis) => [...new Set(part.pins.map((pin) => pin[axis]))].sort((a, b) => a - b);
   const xs = line("x"), ys = line("y"), column = (pin) => xs.indexOf(pin.x) + 1, row = (pin) => ys.indexOf(pin.y) + 1;
   const grid = el("div", { className: `board-pins ${xs.length > 10 ? "long" : ""}` });   // a long row's names stand on their side
@@ -139,7 +144,9 @@ function face(part, joined = []) {
     grid.append(cap);
   }
   for (const pin of part.pins) {
-    const cell = el("div", { className: joined.includes(pin.n) ? "joined" : pin.name || part.settings ? "" : "spare" }, el("b", { textContent: pin.n }), el("span", { textContent: pin.name || (part.settings ? "" : "–") }));
+    const kind = joined.includes(pin.n) ? "joined" : lit?.includes(pin) ? "on" : lit || !(pin.name || part.settings) ? "spare" : "";
+    const name = lit && kind === "spare" ? "" : pin.name || (part.settings ? "" : "–");
+    const cell = el("div", { className: kind }, el("b", { textContent: pin.n }), el("span", { textContent: name.replace(" / ", "\n") }));
     cell.style.gridArea = `${row(pin)} / ${column(pin)}`;
     cell.dataset.pin = `${part.ref}.${pin.n}`;
     grid.append(cell);
@@ -161,7 +168,7 @@ function fillSettings(part) {
   const headers = together(part).sort((a, b) => a.pins[0].x - b.pins[0].x);
   const ways = part.settings.map(([joined, does], i) => {
     const way = el("button", { type: "button", className: i ? "" : "on" },
-      el("div", {}, ...headers.map((p) => el("div", {}, headers.length > 1 ? el("b", { textContent: p.ref }) : "", face(p, joined)))),
+      el("div", {}, ...headers.map((p) => el("div", {}, headers.length > 1 ? el("b", { textContent: p.ref }) : "", face(p, { joined })))),
       el("span", { textContent: does }), i ? "" : el("span", { className: "quiet", textContent: "As sold" }));
     way.setAttribute("aria-label", `${joined.length ? `Jumper on pins ${joined.join(" and ")}` : "No jumper"}: ${does}${i ? "" : ", as sold"}`);
     way.onpointerenter = () => show(i);

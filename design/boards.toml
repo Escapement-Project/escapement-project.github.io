@@ -229,11 +229,11 @@ label = [199.4, 764, "middle"]
 look = "Looking into the connector, with the board's parts facing up."
 pins = [
   [1, 123.2, 627.4, "GND", "gnd", "Black wire."],
-  [2, 123.2, 602, "DIO0", "dio spi", "SPI chip select. Brown wire."],
-  [3, 148.6, 627.4, "DIO1", "dio spi", "SPI data out, MOSI. Red wire."],
-  [4, 148.6, 602, "DIO2", "dio spi", "SPI clock. Orange wire."],
-  [5, 174, 627.4, "DIO3", "dio spi", "SPI data in, MISO. Yellow wire."],
-  [6, 174, 602, "SDA", "i2c", "I2C data. Needs a pull-up. Green wire."],
+  [2, 123.2, 602, "DIO0 / SSEL", "dio spi", "SPI chip select. Brown wire."],
+  [3, 148.6, 627.4, "DIO1 / MOSI", "dio spi", "SPI data, to your board. Red wire."],
+  [4, 148.6, 602, "DIO2 / SCK", "dio spi", "SPI clock. Orange wire."],
+  [5, 174, 627.4, "DIO3 / MISO", "dio spi", "SPI data, from your board. Yellow wire."],
+  [6, 174, 602, "SDA", "i2c", "I2C data, both ways. Needs a pull-up. Green wire."],
   [7, 199.4, 627.4, "SCL", "i2c", "I2C clock. Needs a pull-up. Blue wire."],
   [8, 199.4, 602, "Serial in", "rx", "From your board's TX. Violet wire."],
   [9, 224.8, 627.4, "Serial out", "tx", "To your board's RX. Grey wire."],
@@ -565,13 +565,13 @@ what = "The LPC804's serial, SPI, I2C and spare pins, for a program of yours on 
 shape = "pins"
 label = [495.3, 62, "middle"]
 pins = [
-  [1, 635, 30.5, "TXD", "", "PIO0_1."],
-  [2, 609.6, 30.5, "RXD", "", "PIO0_7."],
-  [3, 584.2, 30.5, "SDA", "", "PIO0_10."],
-  [4, 558.8, 30.5, "SCL", "", "PIO0_11."],
-  [5, 533.4, 30.5, "SSEL", "", "SPI select, PIO0_14."],
-  [6, 508, 30.5, "MOSI", "", "PIO0_15."],
-  [7, 482.6, 30.5, "MISO", "", "PIO0_16."],
+  [1, 635, 30.5, "TXD", "", "Serial out, PIO0_1."],
+  [2, 609.6, 30.5, "RXD", "", "Serial in, PIO0_7."],
+  [3, 584.2, 30.5, "SDA", "", "I2C data, PIO0_10."],
+  [4, 558.8, 30.5, "SCL", "", "I2C clock, PIO0_11."],
+  [5, 533.4, 30.5, "SSEL", "", "SPI chip select, PIO0_14."],
+  [6, 508, 30.5, "MOSI", "", "SPI data, to the device, PIO0_15."],
+  [7, 482.6, 30.5, "MISO", "", "SPI data, from the device, PIO0_16."],
   [8, 457.2, 30.5, "SCK", "", "SPI clock, PIO0_17."],
   [9, 431.8, 30.5, "GPIO", "", "PIO0_8."],
   [10, 406.4, 30.5, "GPIO", "", "PIO0_9."],

@@ -92,6 +92,9 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
 .board-part { font: var(--figures-weight) 15px/1.8 var(--font-figures); }
 .board :is(.board-where li, .board-parts button) { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 8px; width: 100%; padding: 7px 8px; text-align: left; }
 .board :is(.board-where, .board-parts) li + li { border-top: 1px solid var(--hair); }
+.board-where { container-type: inline-size; }
+.board-where li > div + div { grid-column: 1 / -1; }
+.board-where p { margin: 0; }
 .board-where:not(:empty) { margin-bottom: 12px; border-radius: 6px; background: var(--surface); }
 .board .board-parts button { border: 0; background: none; }
 .board .board-parts button:hover { background: var(--wash); }
@@ -118,6 +121,7 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
 .board-pins > .spare b { font-size: clamp(8.5px, 3cqi, 13px); }
 .board-pins b { display: block; font: var(--figures-weight) clamp(10px, 3.4cqi, 13px)/1.5 var(--font-figures); white-space: nowrap; color: var(--ink-2); }
 .board .board-pins > .on, .board .board-pins > .on b { background: var(--lume); color: var(--on-lume); border-color: var(--on-lume); }
+.board-pins span { white-space: pre-line; }
 .board-pins.long span { writing-mode: vertical-rl; }
 /* A jumper over the pins it joins, whose numbers and names show on it. */
 .board-pins > .cap { margin: -1px; border: 1.5px solid var(--ink); border-radius: 7px; background: var(--lume); }
