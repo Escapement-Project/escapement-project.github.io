@@ -23,7 +23,7 @@
   <div class="two">
     <div>
       <p class="lede">Verge is our replacement for the firmware NXP puts on these two debug probes.</p>
-      <p>Your debugger still sees the kind of probe it knows. But the probe reads and writes your chip's memory up to {{ h.times }} times as fast, and a Pro can show you what your board draws while you debug.</p>
+      <p>Your debugger still sees the kind of probe it knows. But the probe reads and writes your chip's memory up to {{ h.times }} times as fast. Verge comes with an app and a command that update the probe and, with a Pro, measure what your board draws.</p>
       <p>You install it over USB, and you can put NXP's firmware back whenever you like.</p>
       <p class="ways"><a href="{{ get_url(path='@/verge/docs/getting-started.md') }}">Install Verge</a> <a href="{{ get_url(path='@/verge/docs/load-and-debug.md') }}">Load and debug a program</a> <a href="{{ get_url(path='@/verge/docs/_index.md') }}">All docs</a></p>
     </div>
@@ -44,14 +44,14 @@
     <ul class="steps">
       <li><h3>What gets better</h3>
         <p><b>Speed.</b> Reading and writing memory goes up to {{ h.times }} times as fast, each firmware at its best clock. We measured that with our own build of probe-rs, which keeps the probe busier than the released one, so yours may gain less. At slow clocks there's little between them. Loading a program gains less too, because the chip's flash takes its own time.</p>
-        <p><b>Current.</b> With a Pro you can <a href="{{ get_url(path='@/verge/docs/measure-current.md') }}">watch your board's current</a> live and record it, in an app or a terminal.</p>
         <p><b>cJTAG.</b> Verge can <a href="{{ get_url(path='@/verge/docs/debug-over-cjtag.md') }}">debug chips with two-wire JTAG</a>, and NXP's firmware can't. You need a special build of probe-rs for it.</p></li>
       <li><h3>What stays the same</h3>
         <p>SWD and JTAG debugging, SWO, the serial ports and the jumpers.</p>
+        <p>A Pro still <a href="{{ get_url(path='@/verge/docs/measure-current.md') }}">measures your board's current</a>, but you use our app or command for it instead of NXP's.</p>
         <p>Your computer sees the same kind of probe as before. It does get a new serial number, so a script that picks the probe by its number needs the new one.</p></li>
       <li><h3>What you lose</h3>
         <p>The Pro's analog trace input.</p>
-        <p>Whatever talks to NXP's firmware in its own way. That's the energy view in MCUXpresso IDE, for one, and programs that use the Pro's SPI and I2C through NXP's library.</p></li>
+        <p>NXP's tools for the Pro's extras: energy measurement in MCUXpresso IDE and LinkServer, and its library for the USB to SPI and I2C bridges.</p></li>
     </ul>
   </div>
 </section>

@@ -28,7 +28,7 @@
     <div class="app"><a class="plate" id="app" data-mark="verge" href="{{ get_url(path='@/verge/_index.md') }}" tabindex="-1" aria-hidden="true">{{ load_data(path="design/marks/verge.svg", format="plain") | trim | replace(from="<svg ", to='<svg width="40" height="40" aria-hidden="true" fill="currentColor" ') | safe }}</a><div><h2 class="name"><a href="{{ get_url(path='@/verge/_index.md') }}">Verge</a></h2><p>Firmware for NXP's <span class="nb">MCU-Link</span> and <span class="nb">MCU-Link Pro</span></p></div></div>
     <div class="two">
       <div>
-        <p>Do you have an <span class="nb">MCU-Link</span> or an <span class="nb">MCU-Link Pro</span>? Verge replaces the firmware NXP puts on it. The probe then reads and writes your chip's memory up to {{ landing.headline.times }} times as fast, and a Pro can show you what your board draws while you debug.</p>
+        <p>Do you have an <span class="nb">MCU-Link</span> or an <span class="nb">MCU-Link Pro</span>? Verge replaces the firmware NXP puts on it. The probe then reads and writes your chip's memory up to {{ landing.headline.times }} times as fast. Verge comes with an app and a command that update the probe and, with a Pro, measure what your board draws.</p>
         <p>You can put NXP's firmware back whenever you like.</p>
         <p class="ways"><a href="{{ get_url(path='@/verge/_index.md') }}">See if it's for you</a> <a href="{{ get_url(path='@/verge/docs/getting-started.md') }}">Install it</a> <a href="{{ get_url(path='@/verge/docs/measure-current.md') }}">Measure your board's current</a></p>
       </div>
