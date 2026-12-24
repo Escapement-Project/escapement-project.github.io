@@ -170,9 +170,13 @@ article.doc .board-signals button { padding: 4px 9px; font-size: 15px; }
   article.doc .board-figure { position: sticky; }
 }
 
-/* Both boards in small, as a link: no labels, no pins to light, at one scale. */
-.board.picture { grid-template-columns: 334fr 772fr; max-width: 640px; gap: 32px; align-items: end; }
+/* Both boards in small, as a link: no labels, at one scale. A part shows its outline and its tip under the pointer. */
+.board-picture { position: relative; max-width: 640px; }
+.board.picture { grid-template-columns: 334fr 772fr; gap: 32px; align-items: end; }
 .board.picture svg { display: block; width: 100%; height: auto; }
 .board.picture text:not(.print), .board.picture :is(.lit, .glow) { display: none; }
 .board.picture .part { cursor: inherit; }
+.board.picture .ghost { pointer-events: all; }   /* holes: only an outline, and no label to point at */
+html:not(.js) .hover-hint { display: none; }
+@media (hover: none) { .hover-hint { display: none; } }
 .board.picture:focus-visible { outline: var(--focus-width) solid; outline-offset: 6px; }

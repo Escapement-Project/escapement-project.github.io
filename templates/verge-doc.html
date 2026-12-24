@@ -70,4 +70,4 @@
 {% endblock content %}
 {% block scripts %}<script src="{{ get_url(path='js/doc.js', cachebust=true) }}" defer></script>
 <script src="{{ get_url(path='js/search.js', cachebust=true) }}" defer></script>{% if page.extra.board %}
-<script src="{{ get_url(path='js/board.js', cachebust=true) }}" defer></script>{% endif %}{% endblock scripts %}
+<script src="{{ get_url(path='js/board-parts.js', cachebust=true) }}" defer></script><script src="{{ get_url(path='js/board.js', cachebust=true) }}" defer></script>{% endif %}{% endblock scripts %}

@@ -28,6 +28,7 @@ the index, and serve `public/` to try the search.
 | `static/js/landing.js` | the landing page's hero mark, which it has `header.js` play as it arrives and the plates' marks wait for, and its Verge section's commands |
 | `static/js/bars.js` | Verge's headline as two bars, at the head of Verge's page |
 | `design/boards.toml`, `static/js/board.js`, `static/board.css` | the boards on the docs page Pins and jumpers: what is on each probe's board, the search and the parts' cards, and the drawing's colours (`design/README.md`) |
+| `static/js/board-parts.js`, `static/js/board-picture.js` | the tip beside a part, for both pages that draw the boards, and the small picture on Verge's page |
 | `static/js/measured.js` | Figure 1 and Table 1 on Verge's page, and the links between them and the claim |
 | `static/js/load-tickwave.js` | loads tickwave's elements as the first part that shows a recording nears the view: the Wires section on Verge's page, the tickwave section on the landing page |
 | `static/js/mark.js` | the marks in motion: Verge's on the landing page and Verge's page, tickwave's on the landing page and tickwave's page, shared with tickwave's site |
