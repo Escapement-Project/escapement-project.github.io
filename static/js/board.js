@@ -36,6 +36,8 @@ function show(parts, pin = () => false) {
   for (const g of $$(".part", drawing())) g.classList.toggle("on", refs.includes(g.dataset.ref));
   for (const g of $$(".pin", drawing())) { g.classList.toggle("on", pin(g)); if (g.matches(".light")) play(g); }
 }
+// A jumper in the place its setting `at` gives it.
+const fit = (part, at) => { for (const p of together(part)) for (const cap of $$(`[data-ref="${p.ref}"] .jumper`, drawing())) cap.classList.toggle("on", cap.matches(`.at-${at}`)); };
 const showSignal = () => show(signal ? board.parts.filter((p) => carries(p).length) : [], (g) => !!signal && g.dataset.tags.split(" ").includes(signal));
 
 // "J4: update jumper (ISP)". A name that starts with an acronym or a part number keeps its capital.
@@ -61,6 +63,7 @@ function draw() {
   $(`input[value="${board.id}"]`).checked = true;
   look.hidden = !!open;
   card.hidden = !open;
+  for (const part of board.parts) if (part.settings) fit(part, 0);
   if (open) { fill(open); show(together(open)); return; }
   const words = find.value.trim().toLowerCase();
   const here = signals.filter(([id]) => board.parts.some((p) => p.pins.some((pin) => pin.tags.includes(id))));
@@ -103,35 +106,62 @@ function fill(part) {
     card.insertAdjacentHTML("beforeend", `<svg class="board-mouth" viewBox="0 0 97 40" aria-hidden="true"><path d="M3 3H94V20L82 37H15L3 20Z"/><path d="M8 8H89V18.5L79.5 32H17.5L8 18.5Z"/><rect x="26" y="12" width="45" height="10" rx="1"/>${contacts}</svg>`);
     card.append(el("p", { className: "quiet", textContent: "Looking into the socket." }));
   }
+  if (part.settings) return fillSettings(part);
   const named = part.pins.filter((pin) => pin.name);
   if (!named.length) return;
-  const id = (pin) => `${part.ref}.${pin.n}`;
-  // A connector's pins as they sit on the board. A jumper's or a long row's say nothing the table
-  // doesn't. A column with nothing connected is narrower, which leaves the others room for their names.
-  const xs = [...new Set(part.pins.map((pin) => pin.x))].sort((a, b) => a - b), ys = [...new Set(part.pins.map((pin) => pin.y))].sort((a, b) => a - b);
-  if (xs.length <= 10 && named.length > 2 && !part.jumper) {
-    const grid = el("div", { className: "board-pins" });
-    grid.style.gridTemplateColumns = xs.map((x) => `minmax(0, ${named.some((pin) => pin.x === x) ? 1 : .42}fr)`).join(" ");
-    const face = el("div", { className: `board-face ${part.key ? "shroud" : part.shape === "holes" ? "holes" : "header"}` }, grid);
-    if (xs.length < 4) face.style.maxWidth = `${xs.length * 110 + 24}px`;
-    if (part.key) {
-      face.dataset.key = part.key;
-      face.style.setProperty("--key", `${190 / (part.key === "right" ? ys : xs).length}%`);   // 1.9 pins wide
-    }
-    for (const y of ys) for (const x of xs) {
-      const pin = part.pins.find((p) => p.x === x && p.y === y);
-      const cell = pin ? el("div", { className: pin.name ? "" : "spare" }, el("b", { textContent: pin.n }), pin.name || "–") : el("div");
-      if (pin) cell.dataset.pin = id(pin);
-      grid.append(cell);
-    }
-    const key = part.key ? " The gap in the frame is the key: the tab on the cable's plug goes there." : "";
-    card.append(face, el("p", { className: "quiet", textContent: (part.look || "As you see them in the drawing.") + key }));
-  }
+  const key = part.key ? " The gap in the frame is the key: the tab on the cable's plug goes there." : "";
+  card.append(face(part), el("p", { className: "quiet", textContent: (part.look || "As you see them in the drawing.") + key }));
   card.append(el("table", {}, el("tbody", {}, ...named.map((pin) => {
     const row = el("tr", {}, el("td", { textContent: pin.n }), el("td", { textContent: pin.name }), el("td", { className: "quiet", textContent: pin.note }));
-    row.dataset.pin = id(pin);
+    row.dataset.pin = `${part.ref}.${pin.n}`;
     return row;
   }))));
+}
+
+// A connector's pins as they sit on the board, with a jumper over the ones it joins. A column with
+// nothing connected is narrower, which leaves the others room for their names.
+function face(part, joined = []) {
+  const line = (axis) => [...new Set(part.pins.map((pin) => pin[axis]))].sort((a, b) => a - b);
+  const xs = line("x"), ys = line("y"), column = (pin) => xs.indexOf(pin.x) + 1, row = (pin) => ys.indexOf(pin.y) + 1;
+  const grid = el("div", { className: `board-pins ${xs.length > 10 ? "long" : ""}` });   // a long row's names stand on their side
+  grid.style.gridTemplateColumns = xs.map((x) => `minmax(0, ${part.settings || part.pins.some((pin) => pin.x === x && pin.name) ? 1 : .42}fr)`).join(" ");
+  if (joined.length) {
+    const cap = el("div", { className: "cap" }), on = part.pins.filter((pin) => joined.includes(pin.n));
+    cap.style.gridArea = [Math.min(...on.map(row)), Math.min(...on.map(column)), Math.max(...on.map(row)) + 1, Math.max(...on.map(column)) + 1].join(" / ");
+    grid.append(cap);
+  }
+  for (const pin of part.pins) {
+    const cell = el("div", { className: joined.includes(pin.n) ? "joined" : pin.name || part.settings ? "" : "spare" }, el("b", { textContent: pin.n }), el("span", { textContent: pin.name || (part.settings ? "" : "–") }));
+    cell.style.gridArea = `${row(pin)} / ${column(pin)}`;
+    cell.dataset.pin = `${part.ref}.${pin.n}`;
+    grid.append(cell);
+  }
+  const frame = el("div", { className: `board-face ${part.key ? "shroud" : part.shape === "holes" ? "holes" : "header"}` }, grid);
+  if (xs.length < 4) frame.style.maxWidth = `${xs.length * (part.settings ? 72 : 110) + 24}px`;
+  if (part.key) {
+    frame.dataset.key = part.key;
+    frame.style.setProperty("--key", `${190 / (part.key === "right" ? ys : xs).length}%`);   // 1.9 pins wide
+  }
+  return frame;
+}
+
+// Each way a jumper can sit, side by side. The one picked shows on the board too, and one pointed at
+// shows until the pointer leaves: a card can open with the pointer already on it.
+function fillSettings(part) {
+  let picked = 0;
+  const show = (i) => { ways.forEach((way, k) => way.classList.toggle("on", k === i)); fit(part, i); };
+  const headers = together(part).sort((a, b) => a.pins[0].x - b.pins[0].x);
+  const ways = part.settings.map(([joined, does], i) => {
+    const way = el("button", { type: "button", className: i ? "" : "on" },
+      el("div", {}, ...headers.map((p) => el("div", {}, headers.length > 1 ? el("b", { textContent: p.ref }) : "", face(p, joined)))),
+      el("span", { textContent: does }), i ? "" : el("span", { className: "quiet", textContent: "As sold" }));
+    way.setAttribute("aria-label", `${joined.length ? `Jumper on pins ${joined.join(" and ")}` : "No jumper"}: ${does}${i ? "" : ", as sold"}`);
+    way.onpointerenter = () => show(i);
+    way.onpointerleave = () => show(picked);
+    way.onclick = way.onfocus = () => show(picked = i);
+    return way;
+  });
+  card.append(el("div", { className: "board-settings" }, ...ways));
 }
 
 // One line a pattern, which plays on the board and in the line: on a phone the board has scrolled away.
@@ -166,8 +196,9 @@ function pick(part) {
   if (top < header || top > innerHeight - 120) (open ? card : target).scrollIntoView({ block: open ? "start" : "center" });
 }
 
-// A pin pointed at in the drawing, the grid or the table shows in all three.
-const point = (id) => { for (const e of $$("[data-pin]:not(.light)")) e.classList.toggle("on", e.dataset.pin === id); };
+// A pin pointed at in the drawing, the grid or the table shows in all three. Not a jumper's: lit, it
+// would look like one with a jumper on.
+const point = (id) => { if (!open?.settings) for (const e of $$("[data-pin]:not(.light)")) e.classList.toggle("on", e.dataset.pin === id); };
 card.addEventListener("pointerover", (e) => point(e.target.closest("[data-pin]")?.dataset.pin));
 card.addEventListener("pointerleave", () => point());
 const partOf = (e) => board.parts.find((p) => p.ref === e.target.closest("[data-ref]")?.dataset.ref);

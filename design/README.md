@@ -33,9 +33,9 @@ the landing's headline figure from `data/landing.json`.
 ## The boards
 
 `boards.toml` holds what is on each probe's board: every connector, jumper, button and light, where it
-sits, what it is for, and each pin's name and signals. `board.py` draws both boards from it for the
-board section of Verge's page. `static/js/board.js` finds and lights the pins, and `static/board.css`
-gives the drawing its colours and plays the lights' patterns.
+sits, what it is for, each pin's name and signals, and the ways a jumper can sit. `board.py` draws both
+boards from it for the board section of Verge's page. `static/js/board.js` finds and lights the pins,
+and `static/board.css` gives the drawing its colours and plays the lights' patterns.
 
 A part has an address on Verge's page, so a doc can point at it: `/verge/#pro-J4` opens the MCU-Link
 Pro's update jumper, and `/verge/#mcu-link-J3` the MCU-Link's.

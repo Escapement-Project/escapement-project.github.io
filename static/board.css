@@ -43,6 +43,7 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
 .board .well ~ .pin .contact { fill: var(--plate-line); }
 .board .contact.outlined { fill: var(--surface); stroke: var(--series-context); stroke-width: 2; }
 .board :is(.jumper, .lit, .glow) { fill: var(--lume); stroke: var(--ink); stroke-width: 1.8; }
+.board .jumper:not(.on) { display: none; }
 .board :is(.lit, .glow) { opacity: 0; }
 .board .small :is(.lit, .glow) { stroke-width: 1.2; }
 .board .pin.on .lit { opacity: 1; }
@@ -96,6 +97,7 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
 .board .board-back { padding: 5px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
 .board :is(.board-back, .board-signals button:not([aria-pressed="true"])):hover { background: var(--wash); }
 .board-card h3 { font-size: 22px; margin: 14px 0 4px; }
+.board-card p { text-wrap: pretty; }
 /* Sized by the column, so that a row of pins keeps each word of a name whole. */
 .board-pins { display: grid; gap: clamp(3px, 1.4cqi, 6px); }
 /* The connector around its pins: a shroud with its key, a bare header, or holes with nothing fitted. */
@@ -113,6 +115,20 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
 .board-pins > .spare b { font-size: clamp(8.5px, 3cqi, 13px); }
 .board-pins b { display: block; font: var(--figures-weight) clamp(10px, 3.4cqi, 13px)/1.5 var(--font-figures); white-space: nowrap; color: var(--ink-2); }
 .board .board-pins > .on, .board .board-pins > .on b { background: var(--lume); color: var(--on-lume); border-color: var(--on-lume); }
+.board-pins.long span { writing-mode: vertical-rl; }
+/* A jumper over the pins it joins, whose numbers and names show on it. */
+.board-pins > .cap { margin: -1px; border: 1.5px solid var(--ink); border-radius: 7px; background: var(--lume); }
+.board-pins > .joined:not(:empty) { border-color: transparent; background: none; }
+.board-pins > .joined, .board-pins > .joined b { color: var(--on-lume); }
+
+/* The ways a jumper can sit. */
+.board-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-top: 16px; }
+.board .board-settings button { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 10px; border: 1px solid var(--rule); border-radius: 6px; background: none; text-align: left; }
+.board .board-settings button.on { border-color: var(--ink); background: var(--wash); }
+.board-settings button > div { display: flex; gap: 6px; width: 100%; }
+.board-settings button > div > div { flex: 1 1 0; min-width: 0; text-align: center; }
+.board-settings button > div > div > b { font: var(--figures-weight) 13px/1.6 var(--font-figures); }
+
 .board-card table { width: 100%; border-collapse: collapse; margin: 14px 0 0; }
 .board-card td { text-align: left; white-space: normal; vertical-align: top; }
 .board-card td:first-child { width: 2.4em; font: var(--figures-weight) 15px/1.7 var(--font-figures); }

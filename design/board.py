@@ -127,10 +127,12 @@ def draw(b):
                 out.append("</g>")
         else:
             raise ValueError(f"design/boards.toml: {p['ref']} has no such shape: {shape}")
-        if "fitted" in p:
-            q, r = (pins[n - 1] for n in p["fitted"])
-            w, h = (abs(q[k] - r[k]) + (22 if q[k] != r[k] else 20) for k in ("x", "y"))
-            rect((q["x"] + r["x"] - w) / 2, (q["y"] + r["y"] - h) / 2, w, h, "jumper", 4)
+        # Its jumper in every place it can go. The first is how the board is sold, and the one that shows.
+        for i, (joined, _) in enumerate(p.get("settings", [])):
+            if joined:
+                q, r = (pins[n - 1] for n in joined)
+                w, h = (abs(q[k] - r[k]) + (22 if q[k] != r[k] else 20) for k in ("x", "y"))
+                rect((q["x"] + r["x"] - w) / 2, (q["y"] + r["y"] - h) / 2, w, h, f"jumper at-{i}{'' if i else ' on'}", 4)
         if shape != "leds":
             fine = shape in ("shroud", "shroud-upright", "holes")
             outlined = shape in ("edge-shroud", "edge-pins", "holes")
@@ -157,6 +159,6 @@ def drawings(source):
 def lookup(source):
     """The page's data: what the drawing holds only as shapes."""
     # `address` opens the part on the page: #pro-J4.
-    keep = ("ref", "group", "name", "what", "words", "shape", "key", "look", "jumper", "pins")
+    keep = ("ref", "group", "name", "what", "words", "shape", "key", "look", "settings", "pins")
     boards = [{"id": b["id"], "name": b["name"], "parts": [{"address": f"{b['id']}-{p['ref'].replace('–', '-')}"} | {k: p[k] for k in keep if k in p} for p in b["parts"]]} for b in read(source)]
     return json.dumps({"signals": source["signals"], "boards": boards}, ensure_ascii=False, separators=(",", ":")) + "\n"

@@ -42,6 +42,8 @@ blocks = [[200, 109, 28, 33]]
 #
 # A chip has its body's width and height, the leads along its top and bottom and down each side, their
 # pitch where it isn't 0.5 mm, the corner its dot marks, and what is printed on it.
+#
+# A jumper's `settings` are the pins it joins and what that does, the way the board is sold first.
 
 [[boards.parts]]
 ref = "J1"
@@ -93,7 +95,10 @@ name = "Update jumper (ISP)"
 what = "Fit it before you plug the probe in, if verge asks for the ISP jumper. The probe then starts ready for new firmware."
 shape = "pins"
 main = true
-jumper = true
+settings = [
+  [[], "The probe starts as usual"],
+  [[1, 2], "It starts ready for new firmware"],
+]
 label = [112, 326, "middle"]
 pins = [
   [1, 112, 368, "GND", "gnd"],
@@ -106,7 +111,10 @@ name = "Turns the serial port off"
 what = "With a jumper on, the serial port is gone. This isn't the update jumper."
 words = "vcom uart"
 shape = "pins"
-jumper = true
+settings = [
+  [[], "The serial port works"],
+  [[1, 2], "No serial port"],
+]
 label = [138, 326, "middle"]
 pins = [
   [1, 137.6, 368, "GND", "gnd"],
@@ -119,7 +127,10 @@ name = "Turns debugging off"
 what = "With a jumper on, no debugger can use the probe."
 words = "swd jtag"
 shape = "pins"
-jumper = true
+settings = [
+  [[], "Debugging works"],
+  [[1, 2], "No debugging"],
+]
 label = [163, 326, "middle"]
 pins = [
   [1, 163, 368, "GND", "gnd"],
@@ -268,7 +279,10 @@ ref = "J6"
 name = "Power your board"
 what = "With a jumper on, the Pro powers your board through J7. Switch it on with `verge power on`."
 shape = "pins"
-jumper = true
+settings = [
+  [[], "Your board has its own power"],
+  [[1, 2], "The Pro powers it"],
+]
 label = [334, 362, "start"]
 pins = [
   [1, 290.8, 355.6, "Pro's supply", "supply", "3.3 or 1.8 V, up to 400 mA."],
@@ -280,7 +294,10 @@ ref = "J5"
 name = "Supply voltage"
 what = "What the Pro's supply gives: 3.3 V without a jumper, 1.8 V with one."
 shape = "pins"
-jumper = true
+settings = [
+  [[], "3.3 V"],
+  [[1, 2], "1.8 V"],
+]
 label = [229, 366, "end"]
 pins = [
   [1, 247.7, 348],
@@ -293,7 +310,10 @@ name = "Update jumper (ISP)"
 what = "Fit it before you plug the Pro in, if verge asks for the ISP jumper. The Pro then starts ready for new firmware."
 shape = "pins"
 main = true
-jumper = true
+settings = [
+  [[], "The Pro starts as usual"],
+  [[1, 2], "It starts ready for new firmware"],
+]
 label = [56, 368, "start"]
 pins = [
   [1, 36.8, 349.2, "GND", "gnd"],
@@ -306,7 +326,10 @@ name = "Turns debugging off"
 what = "With a jumper on, no debugger can use the Pro."
 words = "swd jtag"
 shape = "pins"
-jumper = true
+settings = [
+  [[], "Debugging works"],
+  [[1, 2], "No debugging"],
+]
 label = [181, 62, "end"]
 pins = [
   [1, 200.7, 55.9, "GND", "gnd"],
@@ -319,7 +342,10 @@ name = "Turns the serial port off"
 what = "With a jumper on, the port on J19 is gone. J26's stays."
 words = "vcom uart"
 shape = "pins"
-jumper = true
+settings = [
+  [[], "Both serial ports work"],
+  [[1, 2], "Only J26's works"],
+]
 label = [181, 88, "end"]
 pins = [
   [1, 200.7, 81.3, "GND", "gnd"],
@@ -331,7 +357,10 @@ ref = "J15"
 name = "Turns the pins off"
 what = "With a jumper on, DIO, SPI and I2C are off."
 shape = "pins"
-jumper = true
+settings = [
+  [[], "DIO, SPI and I2C work"],
+  [[1, 2], "They're off"],
+]
 label = [181, 114, "end"]
 pins = [
   [1, 200.7, 106.7, "GND", "gnd"],
@@ -342,43 +371,49 @@ pins = [
 ref = "J16"
 group = "J16–J18"
 name = "Current range"
-what = "J16, J17 and J18 go together. On pins 1 and 2: up to 350 mA. On pins 2 and 3: up to 50 mA, more finely."
+what = "How much current J9 measures: up to 350 mA as sold, or up to 50 mA more finely. J16, J17 and J18 go together, so move all three."
 shape = "pins"
-jumper = true
+settings = [
+  [[1, 2], "Up to 350 mA"],
+  [[2, 3], "Up to 50 mA, more finely"],
+]
 label = [589.3, 446, "middle"]
-fitted = [1, 2]  # the pins its jumper joins as sold
 pins = [
-  [1, 589.3, 463.6, "350 mA"],
+  [1, 589.3, 463.6],
   [2, 589.3, 488.9],
-  [3, 589.3, 514.4, "50 mA"],
+  [3, 589.3, 514.4],
 ]
 
 [[boards.parts]]
 ref = "J17"
 group = "J16–J18"
 name = "Current range"
-what = "J16, J17 and J18 go together. On pins 1 and 2: up to 350 mA. On pins 2 and 3: up to 50 mA, more finely."
+what = "How much current J9 measures: up to 350 mA as sold, or up to 50 mA more finely. J16, J17 and J18 go together, so move all three."
 shape = "pins"
-jumper = true
-fitted = [1, 2]  # the pins its jumper joins as sold
+settings = [
+  [[1, 2], "Up to 350 mA"],
+  [[2, 3], "Up to 50 mA, more finely"],
+]
 pins = [
-  [1, 563.9, 463.6, "350 mA"],
+  [1, 563.9, 463.6],
   [2, 563.9, 488.9],
-  [3, 563.9, 514.4, "50 mA"],
+  [3, 563.9, 514.4],
 ]
 
 [[boards.parts]]
 ref = "J18"
 group = "J16–J18"
 name = "Current range"
-what = "J16, J17 and J18 go together. On pins 1 and 2: up to 350 mA. On pins 2 and 3: up to 50 mA, more finely."
+what = "How much current J9 measures: up to 350 mA as sold, or up to 50 mA more finely. J16, J17 and J18 go together, so move all three."
 shape = "pins"
-jumper = true
-fitted = [1, 2]  # the pins its jumper joins as sold
+settings = [
+  [[1, 2], "Up to 350 mA"],
+  [[2, 3], "Up to 50 mA, more finely"],
+]
 pins = [
-  [1, 614.7, 463.6, "350 mA"],
+  [1, 614.7, 463.6],
   [2, 614.7, 488.9],
-  [3, 614.7, 514.4, "50 mA"],
+  [3, 614.7, 514.4],
 ]
 
 [[boards.parts]]
@@ -567,13 +602,15 @@ pins = [
 [[boards.parts]]
 ref = "J10"
 name = "LPC804 voltage"
-what = "What the LPC804 runs at: 3.3 V with the jumper on pins 1 and 2, 1.8 V on pins 2 and 3."
+what = "What the LPC804 runs at: 3.3 V as sold, or 1.8 V."
 shape = "pins"
-jumper = true
+settings = [
+  [[1, 2], "3.3 V"],
+  [[2, 3], "1.8 V"],
+]
 label = [289.6, 62, "middle"]
-fitted = [1, 2]  # the pins its jumper joins as sold
 pins = [
   [1, 315, 30.5, "3.3 V"],
-  [2, 289.6, 30.5],
+  [2, 289.6, 30.5, "LPC804"],
   [3, 264.2, 30.5, "1.8 V"],
 ]
