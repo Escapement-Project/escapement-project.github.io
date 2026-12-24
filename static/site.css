@@ -62,64 +62,6 @@
 /* The app's name heads the Verge section, set as a name rather than a section heading. */
 .app .name { font: 600 21px/1.1 var(--font-text); font-stretch: normal; letter-spacing: 0; }
 .app p { color: var(--ink-2); font-size: 15px; margin: 0; }
-/* Under the list, the verge command behind the term pointed at; verge list when none is. */
-.specs-col .console { margin-top: 18px; }
-/* A program's name in the list, set as the console below sets it. */
-.specs code { font: 500 .88em var(--font-code); font-stretch: var(--code-stretch); }
-/* A term shows its command in the console: a solid hair underline in rule, apart from the dotted
-   line of a figure that points at its evidence (.ref). landing.js makes the terms; without it they
-   are plain words. A term pinned by a click keeps its command in the console. */
-.term { text-decoration: underline solid var(--rule); text-decoration-thickness: 1px; text-underline-offset: .22em; cursor: default; }
-.term:hover, .term:focus-visible, .term.pinned { text-decoration-color: var(--ink); }
-.term.pinned { background: var(--wash); }
-
-/* Verge's Wires: a row for each wire, as the docs below list theirs. Its figures are tickwave
-   references that open the stretch of recording they come from, and its recordings sit under the
-   text, each a row with the button that opens it, as the measurements page lists them. */
-.wire-intro { max-width: 36em; margin: 0 0 22px; }
-/* Only scripts underline a figure, so only they get the hint. */
-html:not(.js) .wire-hint { display: none; }
-.wire-rows { margin: 0; }
-.wire-rows > div { display: grid; grid-template-columns: 30% minmax(0, 1fr); padding: 16px 0; border-top: 1px solid var(--hair); }
-.wire-rows > div:last-child { border-bottom: 1px solid var(--hair); }
-.wire-rows dt { font-weight: 600; }
-.wire-rows dd { margin: 0; }
-.wire-rows dd > p { margin: 0 0 6px; max-width: 36em; text-wrap: pretty; }
-/* A recording's row, set through tickwave's properties, which its sheet reads too: the row is the
-   same before and after tickwave.js defines the view. */
-.wire-rows tickwave-view { margin: 0; font-size: 15px; --tickwave-summary-padding: 8px 0 0; --tickwave-summary-gap: 2px 24px;
-  --tickwave-summary-border-width: 0; --tickwave-summary-background: none; --tickwave-summary-radius: 0;
-  --tickwave-title-size: 15px; --tickwave-facts-size: 14px;
-  --tickwave-open-button-size: 14px; --tickwave-open-button-padding: 5px 14px; --tickwave-open-button-height: 32px; }
-.wire-rows tickwave-view::part(viewer) { background: var(--surface); border: 0; border-radius: 14px; margin: 10px 0 4px; }
-tickwave-ref { cursor: help; }
-/* Without scripts a recording has no buttons of tickwave's, so the page gives its download link
-   under it. */
-.recordings .download { margin: 4px 0 0; font-size: 14px; }
-@media (max-width: 860px) {
-  .wire-rows > div { grid-template-columns: minmax(0, 1fr); }
-  .wire-rows dd { margin-top: 4px; }
-}
-
-.claim { font: 500 20px/1.5 var(--font-text); max-width: 36em; margin: 0 0 28px; }
-/* The Source section's index: a row per repository, its name and language beside what it is. */
-.repos-cols, .repos > div { display: grid; grid-template-columns: 30% minmax(0, 1fr); }
-.repos-cols { font-size: 13px; font-weight: 500; color: var(--ink-2); padding-bottom: 8px; }
-.repos { margin: 0; }
-.repos > div { padding: 14px 0; border-top: 1px solid var(--hair); }
-.repos dt { padding-right: 16px; }
-.repos dt a { display: block; font-weight: 600; text-decoration: none; }
-.repos dt a:hover { text-decoration: underline; }
-.repos .lang { display: inline-block; margin-top: 2px; font-size: 13px; color: var(--ink-2); }
-.repos .licence { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-2); }
-.repos dd { margin: 0; color: var(--ink-2); font-size: 15px; text-wrap: pretty; }
-
-@media (max-width: 860px) {
-  .repos-cols { display: none; }
-  .repos > div { grid-template-columns: minmax(0, 1fr); }
-  .repos dd { margin-top: 4px; }
-}
-
 #tickwave .ways { margin: 22px 0 0; }
 /* tickwave's section shows one read from a recording, on a panel as Verge's Figure 1 is, with its
    caption under it. The inset takes no margin of its own, so the panel spaces it. */
@@ -148,52 +90,9 @@ html:not(.js) #tickwave .product-figure { display: none; }
 .probes tbody th { font-weight: 400; font-size: 15px; color: var(--ink-2); width: 22%; border-bottom-color: var(--hair); }
 .probes td { width: 39%; }
 .probes td.no { color: var(--ink-2); }
-/* How it works: the chip as a schematic draws it, a ruled package with pin ticks on its edges, the
-   host's USB line coming in from the left and the target's wires leaving to the right. */
-.arch { display: grid; grid-template-columns: auto minmax(24px, 64px) minmax(0, 1fr) minmax(48px, 120px) auto; align-items: center; }
-.arch-end { display: grid; gap: 2px; font-size: 15px; }
-.arch-end span { color: var(--ink-2); font-size: 14px; }
-.arch-line { height: 1.5px; background: var(--ink); }
-.arch-line.wire { height: 24px; background: none; color: var(--series-verge); }
-.arch-line.wire svg { width: 100%; height: 100%; display: block; }
-.arch-line.wire .down { display: none; }
-.chip { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); border: 1.5px solid var(--ink); border-radius: 4px; padding: 30px 22px 20px; }
-.chip::before, .chip::after { content: ""; position: absolute; top: 14px; bottom: 14px; width: 6px; background: repeating-linear-gradient(var(--ink) 0 1.5px, transparent 1.5px 14px); }
-.chip::before { left: -7.5px; }
-.chip::after { right: -7.5px; }
-.chip-name { position: absolute; top: 8px; left: 22px; font: 500 12px/1 var(--font-code); color: var(--ink-2); letter-spacing: .04em; }
-.core h3 { font: var(--display-weight) 17px/1.2 var(--font-display); font-stretch: var(--display-stretch); margin: 0; }
-.core-job { color: var(--ink-2); font-size: 14px; margin: 2px 0 10px; }
-.core ul { margin: 0; padding: 0; list-style: none; font-size: 15px; }
-.core li { padding: 4px 0; border-top: 1px solid var(--hair); }
-.mailbox { position: relative; width: 1px; margin: 0 22px; border-left: 1.5px dashed var(--rule); }
-.mailbox span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-90deg); background: var(--page); padding: 0 6px; font: 500 12px/1 var(--font-code); color: var(--ink-2); white-space: nowrap; }
-.arch figcaption { grid-column: 1 / -1; margin-top: 18px; }
-@media (max-width: 860px) {
-  /* The schematic runs top to bottom: the host above, the cores stacked, the target below. */
-  .arch { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .arch-line { width: 1.5px; height: 28px; }
-  .arch-line.wire { width: 24px; height: 64px; }
-  .arch-line.wire .across { display: none; }
-  .arch-line.wire .down { display: block; }
-  .arch-end { justify-items: center; text-align: center; }
-  .chip { justify-self: stretch; grid-template-columns: minmax(0, 1fr); padding: 30px 18px 16px; }
-  .chip::before, .chip::after { top: auto; bottom: auto; left: 14px; right: 14px; width: auto; height: 6px; background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 14px); }
-  .chip::before { top: -7.5px; }
-  .chip::after { bottom: -7.5px; }
-  .mailbox { width: auto; height: 1px; margin: 20px 0; border-left: 0; border-top: 1.5px dashed var(--rule); }
-  .mailbox span { transform: translate(-50%, -50%); }
-  .arch figcaption { justify-self: stretch; }
-}
 @media (max-width: 520px) {
   /* The landing's head closes up to the first section's line, as a product's head does (base.css). */
   .hero { padding: 16px 0 32px; }
   .hero-mark { right: -22%; }
   .probes tbody th { width: 30%; }
 }
-
-.chart tickwave-chart { display: block; }
-/* Figure 1 is drawn by a script; without one, Table 1 holds every figure. */
-html:not(.js) #measurements figure:has(.chart) { display: none; }
-/* Figure 1's plot height, stated once: tickwave's sheet reserves it before the chart is defined. */
-#chart { --tickwave-chart-height: 300px; }

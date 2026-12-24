@@ -5,7 +5,7 @@ A citation names a hand-written annotation of the recording's sidecar, such as a
 or a decoded item of one of its [[decode]] analyses as <analysis>/<kind>/<anchor>. tickwave then
 decodes each cited recording and confirms each item cited.
 
-python3 .github/wire-refs.py [--tickwave BIN] templates/verge.html templates/index.html ../mculink-recordings
+python3 .github/wire-refs.py [--tickwave BIN] templates/index.html ../mculink-recordings
 """
 
 import argparse

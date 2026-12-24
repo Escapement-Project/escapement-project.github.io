@@ -16,7 +16,7 @@ the index, and serve `public/` to try the search.
 | Path | What |
 |---|---|
 | `templates/` | the page templates: `base.html` for every page, `index.html` for the landing page, `verge.html` for Verge's page, `verge-docs.html` and `verge-doc.html` for its docs, `404.html` for any address without a page, and `sitemap.xml`, Zola's with the measurements page added |
-| `content/_index.md` | the landing page's description and the Source section's repositories, with each one's preview summary |
+| `content/_index.md` | the landing page's statement and description, and each repository's preview summary |
 | `content/verge/_index.md` | Verge's page, and its docs: their groups, order, addresses and where each lives |
 | `static/base.css` | the sheet every page of the project shares: header, sections, type, a product's main page, figures, tables, Copy buttons and footer. It names colour roles, never values |
 | `static/site.css` | the site's own pages' parts (the landing page, Verge's page and docs, the not-found page), after `base.css` |
@@ -25,18 +25,17 @@ the index, and serve `public/` to try the search.
 | `static/js/header.js` | the header's hairline, the mark on the section in view, the header's return when the reader scrolls up on a page where it scrolls away, and the project's mark in motion (the logo on hover, the landing's hero), on every page |
 | `static/doc.css`, `static/js/doc.js` | the docs, shared with tickwave's: the docs index, a doc's text, the contents in a rail, the section the reader is in, and the sheet narrow screens open from the bar |
 | `static/js/search.js` | the docs' search, on the docs index and every doc page, shared with tickwave's docs |
-| `static/js/landing.js` | the landing page's hero mark, which it has `header.js` play as it arrives and the plates' marks wait for, and its Verge section's commands |
+| `static/js/landing.js` | the landing page's hero mark, which it has `header.js` play as it arrives and the plates' marks wait for |
 | `static/js/bars.js` | Verge's headline as two bars, at the head of Verge's page |
 | `design/boards.toml`, `static/js/board.js`, `static/board.css` | the boards on the docs page Pins and jumpers: what is on each probe's board, the search and the parts' cards, and the drawing's colours (`design/README.md`) |
 | `static/js/board-parts.js`, `static/js/board-picture.js` | the tip beside a part, for both pages that draw the boards, and the small picture on Verge's page |
-| `static/js/measured.js` | Figure 1 and Table 1 on Verge's page, and the links between them and the claim |
-| `static/js/load-tickwave.js` | loads tickwave's elements as the first part that shows a recording nears the view: the Wires section on Verge's page, the tickwave section on the landing page |
+| `static/js/load-tickwave.js` | loads tickwave's elements as the landing page's tickwave section, which shows a recording, nears the view |
 | `static/js/mark.js` | the marks in motion: Verge's on the landing page and Verge's page, tickwave's on the landing page and tickwave's page, shared with tickwave's site |
 | `static/js/copy.js` | click-to-copy for the commands in consoles and docs, on every page |
-| `data/landing.json` | the headline the landing page and Verge's page show, and Figure 1 and Table 1 on Verge's page, written by mculink-bench's `page/extract.py --landing` |
+| `data/landing.json` | the speed the landing page and Verge's page give, written by mculink-bench's `page/extract.py --landing` |
 | `design/` | the design tokens and fonts, and the script that generates them: see `design/README.md` |
 | `.github/verge-docs.py` | copies Verge's docs from their repositories into `content/verge/docs/` |
-| `.github/wire-refs.py` | checks every annotation Verge's page's Wires section and the landing's tickwave section cite against the recordings' annotations, before the site publishes |
+| `.github/wire-refs.py` | checks every annotation the landing's tickwave section cites against the recordings' annotations, before the site publishes |
 | `.github/search-index.py` | writes the docs' search index, `verge/docs/search.json`, from the built site: each doc's sections as plain text |
 | `.github/workflows/publish.yml` | checks the generated files, builds the site with the measurements page and Verge's docs, writes the search index, and publishes it to GitHub Pages |
 
@@ -49,14 +48,11 @@ The measurements page and tickwave's site keep copies of the shared files: `desi
 them and says how they are checked.
 
 The landing page, Verge's page and Pins and jumpers work without scripts. Their figures are in the
-text. Verge's page has Table 1, which Zola renders from `data/landing.json`, and a download link under
-each recording. Pins and jumpers has both boards with a list of what is on them, and scripts add the
-search and the cards. On Verge's page they add the headline's bars, Figure 1, and the highlights that link
-the claim, the figure and the table. On the landing page they add the Verge section's commands and tickwave's
-read of a recording. Without scripts, a page leaves out what only a script makes work: the day and
-night switch, the underlines that point at something, and the figures a script draws. tickwave's
-`<tickwave-chart>` draws Figure 1. It loads from tickwave's own site on this origin, at the version
-`config.toml` pins. The pages load no fonts or scripts from anywhere else.
+text. Pins and jumpers has both boards with a list of what is on them, and scripts add the search and
+the cards. On Verge's page they add the headline's bars and the tips on the boards, and on the landing
+page tickwave's read of a recording. Without scripts, a page leaves out what only a script makes work:
+the day and night switch, and the figures a script draws. tickwave's elements load from its own site on
+this origin, at the version `config.toml` pins. The pages load no fonts or scripts from anywhere else.
 
 ## The measurements page
 

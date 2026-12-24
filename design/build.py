@@ -762,11 +762,10 @@ def previews(tokens, out_root):
         content_fail("content/_index.md lists no tickwave repository, whose summary its card shows")
     cards = (
         ("static/cards/card-verge.png", "Verge", verge["description"], "verge"),
-        # The landing page's headline (templates/index.html), from the same figures.
+        # The figure on the landing page and Verge's page.
         ("static/cards/card-measurements.png", "MCU-Link throughput",
-         f"Over SWD through probe-rs, Verge at {landing['headline']['oursAt']} MHz writes {landing['headline']['ratio']} "
-         f"times as fast as NXP's firmware V3.174 at {landing['headline']['stockAt']} MHz, the fastest clock it reads "
-         "right at.",
+         f"Verge reads and writes a chip's memory up to {landing['headline']['times']} times as fast as NXP's firmware, "
+         "each at its best clock.",
          "verge"),
         ("design/out/cards/card-tickwave.png", "tickwave", tickwave["summary"], "tickwave"),
     )

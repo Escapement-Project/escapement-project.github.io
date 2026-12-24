@@ -3,14 +3,11 @@
 {% block og_title %}{{ section.extra.statement }}{% endblock og_title %}
 {% block og_description %}{{ section.description }}{% endblock og_description %}
 {# tickwave's sheet lays the tickwave section's inset out before tickwave.js defines it. #}
-{% block head %}<link rel="stylesheet" href="{{ config.base_url | safe }}/tickwave/{{ config.extra.tickwave }}/tickwave.css">{% endblock head %}
+{% block head %}<link rel="stylesheet" href="{{ config.base_url | safe }}/tickwave/{{ config.extra.tickwave }}/tickwave.css">
+<link rel="stylesheet" href="{{ get_url(path='board.css', cachebust=true) }}">{% endblock head %}
 {% block header %}{% set current = "landing" %}{% include "partials/header.html" %}{% endblock header %}
 {% block content %}
-{% set d = load_data(path="data/landing.json") %}
-{% set h = d.headline %}
-{%- set_global written = "," %}
-{%- set docs_pages = get_section(path="verge/docs/_index.md") %}
-{%- for p in docs_pages.pages %}{% set_global written = written ~ p.slug ~ "," %}{% endfor %}
+{%- set landing = load_data(path="data/landing.json") %}
 <div class="hero-band"><div class="wrap">
   <div class="hero">
     {# The project's mark (design/marks/dial.svg), large and faint behind the statement's right side
@@ -31,22 +28,12 @@
     <div class="app"><a class="plate" id="app" data-mark="verge" href="{{ get_url(path='@/verge/_index.md') }}" tabindex="-1" aria-hidden="true">{{ load_data(path="design/marks/verge.svg", format="plain") | trim | replace(from="<svg ", to='<svg width="40" height="40" aria-hidden="true" fill="currentColor" ') | safe }}</a><div><h2 class="name"><a href="{{ get_url(path='@/verge/_index.md') }}">Verge</a></h2><p>Firmware for NXP's <span class="nb">MCU-Link</span> and <span class="nb">MCU-Link Pro</span></p></div></div>
     <div class="two">
       <div>
-        <p>Verge takes the place of NXP's firmware on the probe. Any <span class="nb">CMSIS-DAP</span> host drives it, as it drives NXP's. One image runs on both probes.</p>
-        <p>Over SWD through probe-rs, Verge at <span class="nb">{{ h.oursAt }} MHz</span> writes {{ h.ratio }} times as fast as NXP's firmware V3.174 at <span class="nb">{{ h.stockAt }} MHz</span>, the fastest clock it reads right at. Verge speaks cJTAG, which NXP's firmware doesn't. And it reads right at clocks where NXP's firmware misreads.</p>
-        <p class="ways"><a href="{% if ",getting-started," in written %}{{ get_url(path='@/verge/docs/getting-started.md') }}{% else %}{{ get_url(path='@/verge/_index.md') }}#install{% endif %}">Get started</a> <a href="{{ config.base_url | safe }}/verge/measurements/">All measurements</a></p>
+        <p>Do you have an <span class="nb">MCU-Link</span> or an <span class="nb">MCU-Link Pro</span>? Verge replaces the firmware NXP puts on it. The probe then reads and writes your chip's memory up to {{ landing.headline.times }} times as fast, and a Pro can show you what your board draws while you debug.</p>
+        <p>You can put NXP's firmware back whenever you like.</p>
+        <p class="ways"><a href="{{ get_url(path='@/verge/_index.md') }}">See if it's for you</a> <a href="{{ get_url(path='@/verge/docs/getting-started.md') }}">Install it</a> <a href="{{ get_url(path='@/verge/docs/measure-current.md') }}">Measure your board's current</a></p>
       </div>
-      <div class="specs-col">
-        <dl class="specs">
-          <div id="wires"><dt>Wires</dt><dd><span data-cmd="swd">SWD</span>, <span data-cmd="jtag">JTAG</span>, and <span data-cmd="cjtag">cJTAG</span> in <span data-cmd="oscan">OScan1, 2, 5 and 6</span></dd></div>
-          <div><dt>Trace</dt><dd>SWO and serial ports</dd></div>
-          <div><dt>Pins</dt><dd>Four <span data-cmd="dio">DIO pins</span> on each probe</dd></div>
-          <div><dt>On the Pro</dt><dd><span data-cmd="power">Target supply</span> and <span data-cmd="energy">energy capture</span></dd></div>
-          <div><dt>Hosts</dt><dd>Any CMSIS-DAP host; for cJTAG, {% if ",debug-over-cjtag," in written %}<a href="{{ get_url(path='@/verge/docs/debug-over-cjtag.md') }}">a build of probe-rs</a>{% else %}a build of probe-rs{% endif %}</dd></div>
-          <div><dt>Update</dt><dd><code>verge</code>, <span data-cmd="update">a command line</span> and a desktop app</dd></div>
-        </dl>
-        {# The console shows verge list until a term is pointed at; landing.js takes this one from here. #}
-        <div class="console" id="console" aria-live="polite"><code><span aria-hidden="true">$</span><b id="cmd" style="font-weight:inherit"><i>verge</i> <i>list</i></b></code><p id="cmd-what">Say what every attached MCU-Link runs, and how each can be updated.</p></div>
-      </div>
+      {# Both boards, as on Verge's page, where each part says what it is for. #}
+      <a class="board picture" href="{{ get_url(path='@/verge/_index.md') }}" tabindex="-1" aria-hidden="true">{{ load_data(path="design/out/boards.html", format="plain") | trim | replace(from='id="board-', to='data-board="') | replace(from='role="img"', to='aria-hidden="true"') | safe }}</a>
     </div>
   </div>
 </section>
@@ -59,16 +46,14 @@
     <div class="app"><a class="plate" data-mark="tickwave" href="{{ config.base_url | safe }}/tickwave/" tabindex="-1" aria-hidden="true">{{ load_data(path="design/marks/tickwave.svg", format="plain") | trim | replace(from="<svg ", to='<svg width="40" height="40" aria-hidden="true" fill="currentColor" ') | safe }}</a><div><h2 class="name"><a href="{{ config.base_url | safe }}/tickwave/">tickwave</a></h2><p>Web viewer for mixed-signal captures</p></div></div>
     <div class="two">
       <div>
-        <p>tickwave shows a logic or mixed-signal capture inside a web page, beside the text that cites it.</p>
-        <p>Verge's pages use it. It draws the charts on <a href="{{ get_url(path='@/verge/_index.md') }}#measurements">Verge's page</a> and <a href="{{ config.base_url | safe }}/verge/measurements/">Verge's measurements</a>. On the measurements page it also opens the recordings the wire figures come from, with every edge the analyser caught on the debug lines.</p>
-        <p>It converts recordings from other tools too. A Saleae Logic 2 binary export, a sigrok session or a VCD file becomes a tickwave recording in your browser, and nothing is uploaded.</p>
-        <p class="ways"><a href="{{ config.base_url | safe }}/tickwave/#page">See it in a page</a> <a href="{{ config.base_url | safe }}/tickwave/open.html">Open a recording</a></p>
+        <p>tickwave shows a logic analyser's recording on a web page, so you can zoom in and see every edge. Open one of your own from Saleae Logic, sigrok or a VCD file. Your browser does the work, and nothing is uploaded.</p>
+        <p class="ways"><a href="{{ config.base_url | safe }}/tickwave/open.html">Open a recording</a> <a href="{{ config.base_url | safe }}/tickwave/">More about tickwave</a></p>
       </div>
       {#- One read from the recording Verge's page cites, as tickwave shows a stretch of wire beside the
-          text that cites it. The caption is what the recording's own edges measure in this read. #}
+          text that cites it. #}
       <figure class="product-figure">
         <div class="chart"><tickwave-inset src="{{ rec | safe }}gcc-swd-reads.tickwave" annotation="swd/transfer/389495033" series="verge" sweep="off" href="{{ config.base_url | safe }}/tickwave/open.html"></tickwave-inset></div>
-        <figcaption>One SWD read of the target's flash by Verge, asked for 50 MHz: the request at 50 MHz, the turnaround and acknowledge, then 32 bits of data and parity at 37.5 MHz. Point at a part to read it.</figcaption>
+        <figcaption>Verge reading one word from a chip over SWD. Point at a part to see what it is.</figcaption>
       </figure>
     </div>
   </div>
@@ -77,16 +62,7 @@
 <section id="source">
   <div class="wrap">
     <div class="head"><h2>Source</h2></div>
-    {# A description list laid out as an index: its column labels are for the eye alone. One
-       element beside the head, so the widest layout puts all of it in the content column. #}
-    <div>
-    <div class="repos-cols" aria-hidden="true"><span>Repository</span><span>What it is</span></div>
-    <dl class="repos">
-      {%- for r in section.extra.repos %}
-      <div><dt><a href="{{ config.extra.github }}/{{ r.name }}">{{ r.name }}</a><span class="lang">{{ r.language }}</span>{% if r.licence %}<span class="licence">{{ r.licence }}</span>{% endif %}</dt><dd>{{ r.about }}</dd></div>
-      {%- endfor %}
-    </dl>
-    </div>
+    <p>All of it is open source, and so are our measurements. The code is <a href="{{ config.extra.github | safe }}">on GitHub</a>.</p>
   </div>
 </section>
 {# The marks in motion, built by design/build.py from the tokens and the marks; mark.js draws them. #}

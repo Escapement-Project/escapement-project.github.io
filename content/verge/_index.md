@@ -9,7 +9,8 @@ template = "verge.html"
 # `about` is the line under its link; a group's `about` is its row on the overview. `search_title`,
 # where a doc has one, is its page's <title> in place of `title`, so a search for the task finds it.
 # `was` lists the names a doc's page had before; those addresses lead to it, with their anchor. `board`
-# puts the drawing of both boards (templates/partials/board.html) at the top of the page.
+# puts the drawing of both boards (templates/partials/board.html) at the top of the page. A changelog's
+# `release` names what it releases, for the latest release and its date on Verge's page.
 # A group with `inside = true` is for those who work on the firmware: its docs are listed on the page
 # the doc without a `repo` names, not in the docs' index or beside the other docs, and a search shows
 # them after the rest.
@@ -35,8 +36,8 @@ docs = [
   { name = "desktop-app", title = "The desktop app", repo = "verge", path = "docs/desktop-app.md", about = "What each view and control does, the graph included." },
   { name = "energy", title = "Energy readings in detail", repo = "verge", path = "docs/energy.md", about = "How far to trust the Pro's readings, its two current ranges, and what is in a recording." },
   { name = "speeds-and-limits", was = ["wires", "trace-and-serial"], title = "Speeds and limits", repo = "mculink-verge", path = "docs/wires.md", about = "How fast SWD, JTAG, cJTAG, SWO and the serial ports run, beside NXP's firmware, and what slows them." },
-  { name = "firmware-changelog", title = "Firmware changelog", repo = "mculink-verge", path = "CHANGELOG.md", about = "What each firmware release changed, for users and for tools that drive the probe." },
-  { name = "verge-changelog", title = "verge changelog", repo = "verge", path = "CHANGELOG.md", about = "What each release of verge and verge-gui changed." },
+  { name = "firmware-changelog", release = "Firmware", title = "Firmware changelog", repo = "mculink-verge", path = "CHANGELOG.md", about = "What each firmware release changed, for users and for tools that drive the probe." },
+  { name = "verge-changelog", release = "Command and app", title = "verge changelog", repo = "verge", path = "CHANGELOG.md", about = "What each release of verge and verge-gui changed." },
 ]
 
 [[extra.groups]]

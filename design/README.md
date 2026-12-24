@@ -28,7 +28,7 @@ uv run design/build.py
 The source fonts download once, from google/fonts at the commit `tokens.toml` pins. The icons
 come from the marks in `marks/`. The link previews also read the landing's statement and lede, and
 the repositories, from `content/_index.md`; Verge's description from `content/verge/_index.md`; and
-the landing's headline figure from `data/landing.json`.
+the speed they give from `data/landing.json`.
 
 ## The boards
 

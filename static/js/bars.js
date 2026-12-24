@@ -23,8 +23,8 @@ const bars = [
     label: `NXP's firmware V3.174: ${h.stock} KiB/s at ${h.stockAt} MHz, the fastest clock it reads right at`,
     tip: `<b>NXP's firmware V3.174</b><br>${h.stock} KiB/s at ${h.stockAt} MHz, the fastest<br>clock it reads right at` },
   { id: "verge", value: num(h.ours), x: LEFT + BAR + GAP, colour: "--series-verge", name: "Verge", figure: h.ours,
-    label: `Verge, ${h.oursName}: ${h.ours} KiB/s at ${h.oursAt} MHz`,
-    tip: `<b>Verge, ${h.oursName}</b><br>${h.ours} KiB/s at ${h.oursAt} MHz` },
+    label: `Verge: ${h.ours} KiB/s at ${h.oursAt} MHz`,
+    tip: `<b>Verge</b><br>${h.ours} KiB/s at ${h.oursAt} MHz` },
 ];
 const top = Math.max(...bars.map((b) => b.value));
 const yOf = (v) => BASE - TALL * v / top;
@@ -75,7 +75,7 @@ function draw() {
   s.push(`<g class="values" aria-hidden="true">` + bars.map((b) => `<g class="value" data-bar="${b.id}"><text x="${f1(b.x + BAR / 2)}" y="${f1(b.top - 10)}" text-anchor="middle" fill="currentColor" style="fill: var(--ink); paint-order: stroke; stroke: var(--page); stroke-width: 5px; stroke-linejoin: round">`
     + `<tspan ${figures} font-size="${fs(22)}">${b.figure}</tspan><tspan ${text} font-size="${fs(12)}" font-weight="500" style="fill: var(--ink-2)" dx="4">KiB/s</tspan></text></g>`).join("") + `</g>`);
   // Each bar with its value and name as one focusable target that says what it is; its tip carries the
-  // version or build and the clock.
+  // version and the clock.
   for (const b of bars) {
     const y0 = b.top - 10 - fs(22), y1 = BASE + 12 + fs(12);
     s.push(`<g class="bar" data-bar="${b.id}" tabindex="0" role="img" aria-label="${b.label}" data-tip="${b.tip}">`

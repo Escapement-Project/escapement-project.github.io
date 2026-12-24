@@ -17,7 +17,8 @@ doc's name in the list ("Boards"), as the rail names it. An anchor is written as
 from a heading, and becomes the one Zola makes from the same heading: GitHub drops punctuation
 ("Past NXP's limits" is #past-nxps-limits), where Zola turns it into a dash (#past-nxp-s-limits).
 The doc's first heading is its title, which the page prints itself, so it is dropped. A changelog's
-Unreleased section, which Keep a Changelog keeps even when empty, is dropped while it is empty.
+Unreleased section, which Keep a Changelog keeps even when empty, is dropped while it is empty. A
+changelog that the list gives a `release` name also gives Verge's page its latest release and date.
 
 An SVG image from the doc's own repository, on a line of its own, is copied into the page as a
 figure rather than linked, so the site's colours, fonts and day and night faces reach it. Its alt
@@ -66,7 +67,7 @@ if out.exists():
     shutil.rmtree(out)
 out.mkdir()
 (out / "_index.md").write_text(
-    f'+++\n{MARKER}\ntitle = "Docs"\nsort_by = "weight"\ntemplate = "verge-docs.html"\ninsert_anchor_links = "right"\n+++\n'
+    f'+++\n{MARKER}\ntitle = "Docs"\nsort_by = "weight"\ntemplate = "verge-docs.html"\ninsert_anchor_links = "right"\n'
 )
 
 def heading_text(line: str) -> str:
@@ -192,12 +193,17 @@ def rewrite(doc: dict, text: str) -> str:
         lines.append(line)
     return "\n".join(lines) + "\n"
 
-copied, coming = 0, []
+copied, coming, releases = 0, [], []
 for weight, doc in enumerate(docs, 1):
     text = sources.get((doc["repo"], doc["path"]))
     if text is None:
         coming.append(f"{doc['repo']}/{doc['path']}")
         continue
+    if "release" in doc:
+        latest = re.search(r"^## \[(\d[^\]]*)\] - (\d{4}-\d\d-\d\d)$", text, re.M)
+        if not latest:
+            sys.exit(f"{doc['repo']}/{doc['path']} has no dated release")
+        releases.append({"name": doc["release"], "page": doc["name"], "version": latest[1], "date": latest[2]})
     text = re.sub(r"\A# .*\n+", "", text)
     text = re.sub(r"^## \[?Unreleased\]?\n+(?=## |\[|\Z)", "", text, flags=re.M)
     meta = {
@@ -220,6 +226,11 @@ for weight, doc in enumerate(docs, 1):
     head += "\n[extra]\n" + "\n".join(f"{k} = {json.dumps(v)}" for k, v in extra.items())
     (out / f"{doc['name']}.md").write_text(f"+++\n{head}\n+++\n\n{rewrite(doc, text)}")
     copied += 1
+
+with (out / "_index.md").open("a") as f:
+    for r in releases:
+        f.write("[[extra.releases]]\n" + "".join(f"{k} = {json.dumps(v)}\n" for k, v in r.items()))
+    f.write("+++\n")
 
 for doc in listings:
     head = "\n".join(f"{k} = {json.dumps(doc[v])}" for k, v in (("title", "title"), ("description", "about")))
