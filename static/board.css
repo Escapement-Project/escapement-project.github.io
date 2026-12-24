@@ -30,7 +30,10 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
 .board .pcb { fill: var(--surface); stroke: var(--rule); stroke-width: 1.6; }
 .board .ring { fill: none; stroke: var(--rule); stroke-width: 2; }
 .board .hole { fill: var(--page); }
-.board .ic { fill: var(--rule); opacity: .45; }
+.board .package { fill: color-mix(in srgb, var(--rule) 45%, var(--surface)); }
+.board .dot { fill: var(--rule); }
+.board .print { fill: var(--ink); dominant-baseline: central; pointer-events: none; }
+.board .metal ~ .print { fill: var(--plate); dominant-baseline: auto; }
 .board .body { fill: var(--series-context); }
 .board .well { fill: var(--plate); }
 .board .leg { fill: var(--rule); }
@@ -46,15 +49,18 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
 .board .tiny { font-size: 15.5px; }
 
 .js .board .part { cursor: pointer; }
-.board .part { transition: opacity .15s; }
-.board :is(.part:hover, .part.on) > text { fill: var(--ink); font-weight: 700; }
-.board :is(.part:hover, .part.on) > :is(.body, .metal, .ghost) { stroke: var(--ink); stroke-width: 4; stroke-dasharray: none; }
-.board .small :is(.part:hover, .part.on) > :is(.body, .metal, .ghost) { stroke-width: 2.4; }
+.board :is(.part:hover, .part.on) > text:not(.print) { fill: var(--ink); font-weight: 700; }
+.board :is(.part:hover, .part.on) > :is(.body, .metal, .ghost, .package) { stroke: var(--ink); stroke-width: 4; stroke-dasharray: none; }
+.board .small :is(.part:hover, .part.on) > :is(.body, .metal, .ghost, .package) { stroke-width: 2.4; }
 .board .some .part:not(.on, :hover) { opacity: .3; }
 @container (max-width: 480px) {
   .board-figure > svg { font-size: var(--label-phone); }
   .board .large :is(.part:not(.main, .on) > text, .tiny) { display: none; }
 }
+
+/* What a part is for, beside it as it's pointed at. */
+.board-tip { width: max-content; max-width: min(300px, 100%); white-space: normal; font-size: 14px; }
+.board-tip p { margin: 2px 0 0; }
 
 /* The lights, dark until a line in the panel plays one. Their patterns and periods are Verge's
    (mculink-verge's src/led.c): a fade takes 1.05 s and a breath 4.2 s. */
@@ -69,7 +75,7 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
 .board .flicker .glow { animation: board-flicker 1.3s steps(1) infinite; }
 @keyframes board-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes board-flicker { 0%, 10%, 20%, 30%, 40% { opacity: 1; } 5%, 15%, 25%, 35%, 45%, 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .board .part { transition: none; } .board .glow { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .board .glow { animation: none !important; } }
 
 /* The panel: the search, the signals and the list, or one part's card in their place. */
 .board-find { display: block; width: 100%; appearance: none; margin: 0; padding: 10px 14px; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
@@ -87,18 +93,36 @@ html:not(.js) .board-figure { position: static; display: grid; grid-template-col
 .board .board-parts button:hover { background: var(--wash); }
 
 .board-card { scroll-margin-top: 16px; container-type: inline-size; }
-.board .board-back { padding: 0; border: 0; background: none; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
-.board-card h3 { font-size: 22px; margin: 6px 0 4px; }
-/* Sized by the column, so that seven pins across keep each word of a name whole. */
-.board-pins { display: grid; gap: clamp(3px, 1.4cqi, 6px); margin: 0 0 6px; }
-.board-pins > div:not(:empty) { min-width: 0; padding: 6px 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); text-align: center; font-size: clamp(9.5px, 3.1cqi, 14px); line-height: 1.3; overflow-wrap: anywhere; }
-.board-pins > .spare { color: var(--ink-2); background: none; }
-.board-pins b { display: block; font: var(--figures-weight) 13px/1.5 var(--font-figures); color: var(--ink-2); }
+.board .board-back { padding: 5px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+.board :is(.board-back, .board-signals button:not([aria-pressed="true"])):hover { background: var(--wash); }
+.board-card h3 { font-size: 22px; margin: 14px 0 4px; }
+/* Sized by the column, so that a row of pins keeps each word of a name whole. */
+.board-pins { display: grid; gap: clamp(3px, 1.4cqi, 6px); }
+/* The connector around its pins: a shroud with its key, a bare header, or holes with nothing fitted. */
+.board-face { --wall: clamp(4px, 1.7cqi, 7px); position: relative; margin: 0 0 8px; padding: clamp(2px, 1.2cqi, 5px); border-radius: 4px; }
+.board-face.shroud { border: var(--wall) solid var(--series-context); background: var(--plate); }
+.board-face.header { background: var(--series-context); }
+.board-face.holes { border: 1.5px dashed var(--rule); }
+.board-face[data-key]::after { content: ""; position: absolute; background: var(--plate); }
+.board-face:is([data-key="top"], [data-key="bottom"])::after { left: calc(50% - var(--key) / 2); width: var(--key); height: var(--wall); }
+.board-face[data-key="top"]::after { bottom: 100%; }
+.board-face[data-key="bottom"]::after { top: 100%; }
+.board-face[data-key="right"]::after { left: 100%; top: calc(50% - var(--key) / 2); width: var(--wall); height: var(--key); }
+.board-pins > div:not(:empty) { min-width: 0; padding: 6px 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); text-align: center; font-size: clamp(9.5px, 2.95cqi, 14px); line-height: 1.3; overflow-wrap: anywhere; }
+.board-pins > .spare { color: var(--ink-2); background: var(--sunken); }
+.board-pins > .spare b { font-size: clamp(8.5px, 3cqi, 13px); }
+.board-pins b { display: block; font: var(--figures-weight) clamp(10px, 3.4cqi, 13px)/1.5 var(--font-figures); white-space: nowrap; color: var(--ink-2); }
 .board .board-pins > .on, .board .board-pins > .on b { background: var(--lume); color: var(--on-lume); border-color: var(--on-lume); }
 .board-card table { width: 100%; border-collapse: collapse; margin: 14px 0 0; }
 .board-card td { text-align: left; white-space: normal; vertical-align: top; }
 .board-card td:first-child { width: 2.4em; font: var(--figures-weight) 15px/1.7 var(--font-figures); }
 .board-card td:nth-child(2) { width: 8.5em; }
+
+.board-mouth { display: block; width: 150px; margin: 0 0 6px; }
+.board-mouth path { fill: var(--plate-line); stroke: var(--rule); stroke-width: 1.5; stroke-linejoin: round; }
+.board-mouth path + path { fill: var(--plate); stroke: none; }
+.board-mouth rect { fill: var(--series-context); }
+.board-mouth rect + rect { fill: var(--plate-line); }
 
 .board-lights h4 { display: flex; gap: 10px; align-items: baseline; font-size: 17px; font-weight: 600; margin: 16px 0 2px; }
 .board .board-lights button { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 6px 8px; border: 0; background: none; text-align: left; }

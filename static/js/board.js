@@ -8,6 +8,7 @@ const $ = (selector, within = root) => within.querySelector(selector);
 const $$ = (selector, within = root) => [...within.querySelectorAll(selector)];
 const el = (tag, props, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
 const find = $(".board-find"), look = $(".board-look"), card = $(".board-card"), list = $(".board-parts"), where = $(".board-where");
+const figure = $(".board-figure"), tip = $(".board-tip");
 const [signalsHead, listHead] = $$("h3", look);
 
 let board, signal = "", open = null;                  // the board shown, the signal lit, the part whose card is open
@@ -37,7 +38,25 @@ function show(parts, pin = () => false) {
 }
 const showSignal = () => show(signal ? board.parts.filter((p) => carries(p).length) : [], (g) => !!signal && g.dataset.tags.split(" ").includes(signal));
 
+// "J4: update jumper (ISP)". A name that starts with an acronym or a part number keeps its capital.
+const heading = (part) => `${title(part)}: ${/^[A-Z]{2}|^[A-Z]\w*\d/.test(part.name) ? part.name : part.name[0].toLowerCase() + part.name.slice(1)}`;
+
+// The tip beside a part: what it is for, and the pin or the light under the pointer.
+function hint(part, pin) {
+  tip.hidden = !part;
+  if (!part) return;
+  const light = part.shape === "leds" && pin?.note;
+  tip.replaceChildren(el("b", { textContent: light ? [pin.name, pin.n].filter(Boolean).join(", ") : heading(part) }), el("p", {}, ...code(light || part.what)));
+  if (!light && pin?.name) tip.append(el("p", {}, el("b", { textContent: `Pin ${pin.n}` }), ` ${pin.name}. ${pin.note}`));
+  const at = figure.getBoundingClientRect(), box = $(`[data-ref="${part.ref}"]`, drawing()).getBoundingClientRect();
+  const left = box.left - at.left + (box.width - tip.offsetWidth) / 2;
+  const below = box.bottom + 8 + tip.offsetHeight < innerHeight;
+  tip.style.left = `${Math.max(0, Math.min(at.width - tip.offsetWidth, left))}px`;
+  tip.style.top = `${(below ? box.bottom + 8 : box.top - 8 - tip.offsetHeight) - at.top}px`;
+}
+
 function draw() {
+  hint();
   root.dataset.board = board.id;
   $(`input[value="${board.id}"]`).checked = true;
   look.hidden = !!open;
@@ -75,26 +94,38 @@ function draw() {
 }
 
 function fill(part) {
-  const name = /^[A-Z]{2}|^[A-Z]\w*\d/.test(part.name) ? part.name : part.name[0].toLowerCase() + part.name.slice(1);
-  card.replaceChildren(el("button", { type: "button", className: "board-back", textContent: "Everything on it", onclick: () => pick(null) }),
-    el("h3", { textContent: `${title(part)}: ${name}` }), el("p", {}, ...code(part.what)));
+  card.replaceChildren(el("button", { type: "button", className: "board-back", textContent: "Back", onclick: () => pick(null) }),
+    el("h3", { textContent: heading(part) }), el("p", {}, ...code(part.what)));
   if (part.shape === "leds") return fillLights(part);
+  if (part.shape === "usb") {
+    // A micro-B socket's mouth: wide above, its lower corners cut, a tongue with five contacts.
+    const contacts = [0, 1, 2, 3, 4].map((i) => `<rect x="${30.5 + 8 * i}" y="17" width="4" height="5"/>`).join("");
+    card.insertAdjacentHTML("beforeend", `<svg class="board-mouth" viewBox="0 0 97 40" aria-hidden="true"><path d="M3 3H94V20L82 37H15L3 20Z"/><path d="M8 8H89V18.5L79.5 32H17.5L8 18.5Z"/><rect x="26" y="12" width="45" height="10" rx="1"/>${contacts}</svg>`);
+    card.append(el("p", { className: "quiet", textContent: "Looking into the socket." }));
+  }
   const named = part.pins.filter((pin) => pin.name);
   if (!named.length) return;
   const id = (pin) => `${part.ref}.${pin.n}`;
-  // A connector's pins as they sit on the board. A jumper's or a long row's say nothing the table doesn't.
+  // A connector's pins as they sit on the board. A jumper's or a long row's say nothing the table
+  // doesn't. A column with nothing connected is narrower, which leaves the others room for their names.
   const xs = [...new Set(part.pins.map((pin) => pin.x))].sort((a, b) => a - b), ys = [...new Set(part.pins.map((pin) => pin.y))].sort((a, b) => a - b);
-  if (xs.length <= 7 && named.length > 2 && !part.jumper) {
+  if (xs.length <= 10 && named.length > 2 && !part.jumper) {
     const grid = el("div", { className: "board-pins" });
-    grid.style.gridTemplateColumns = `repeat(${xs.length}, minmax(0, 1fr))`;
-    if (xs.length < 4) grid.style.maxWidth = `${xs.length * 110}px`;
+    grid.style.gridTemplateColumns = xs.map((x) => `minmax(0, ${named.some((pin) => pin.x === x) ? 1 : .42}fr)`).join(" ");
+    const face = el("div", { className: `board-face ${part.key ? "shroud" : part.shape === "holes" ? "holes" : "header"}` }, grid);
+    if (xs.length < 4) face.style.maxWidth = `${xs.length * 110 + 24}px`;
+    if (part.key) {
+      face.dataset.key = part.key;
+      face.style.setProperty("--key", `${190 / (part.key === "right" ? ys : xs).length}%`);   // 1.9 pins wide
+    }
     for (const y of ys) for (const x of xs) {
       const pin = part.pins.find((p) => p.x === x && p.y === y);
       const cell = pin ? el("div", { className: pin.name ? "" : "spare" }, el("b", { textContent: pin.n }), pin.name || "–") : el("div");
       if (pin) cell.dataset.pin = id(pin);
       grid.append(cell);
     }
-    card.append(grid, el("p", { className: "quiet", textContent: part.look || "As you see them in the drawing." }));
+    const key = part.key ? " The gap in the frame is the key: the tab on the cable's plug goes there." : "";
+    card.append(face, el("p", { className: "quiet", textContent: (part.look || "As you see them in the drawing.") + key }));
   }
   card.append(el("table", {}, el("tbody", {}, ...named.map((pin) => {
     const row = el("tr", {}, el("td", { textContent: pin.n }), el("td", { textContent: pin.name }), el("td", { className: "quiet", textContent: pin.note }));
@@ -139,17 +170,32 @@ function pick(part) {
 const point = (id) => { for (const e of $$("[data-pin]:not(.light)")) e.classList.toggle("on", e.dataset.pin === id); };
 card.addEventListener("pointerover", (e) => point(e.target.closest("[data-pin]")?.dataset.pin));
 card.addEventListener("pointerleave", () => point());
-$(".board-figure").addEventListener("pointerover", (e) => { if (open) point(e.target.closest(".part.on .pin")?.dataset.pin); });
-$(".board-figure").addEventListener("click", (e) => {
-  const part = board.parts.find((p) => p.ref === e.target.closest(".part")?.dataset.ref);
-  if (part) pick(open && together(open).includes(part) ? null : part);
+const partOf = (e) => board.parts.find((p) => p.ref === e.target.closest("[data-ref]")?.dataset.ref);
+figure.addEventListener("pointerover", (e) => {
+  if (open) point(e.target.closest(".part.on .pin")?.dataset.pin);
+  if (e.pointerType === "touch") return;                // a tap opens the card
+  const part = partOf(e), id = e.target.closest(".pin")?.dataset.pin;
+  // The open part's card says it already.
+  hint(open && part && together(open).includes(part) ? null : part, part?.pins.find((pin) => `${part.ref}.${pin.n}` === id));
 });
-list.addEventListener("pointerover", (e) => { const b = e.target.closest("button"); if (b) show(together(board.parts.find((p) => p.ref === b.dataset.ref))); });
-list.addEventListener("pointerleave", showSignal);
+figure.addEventListener("pointerleave", () => hint());
+figure.addEventListener("click", (e) => {
+  const part = partOf(e);
+  if (part) pick(open && together(open).includes(part) ? null : part);
+  else if (open) pick(null);
+});
+// A row in the list shows its part and tip on the drawing, under the pointer or the keyboard's focus.
+const preview = (e) => { const part = partOf(e); if (part) { show(together(part)); hint(part); } };
+const settle = () => { if (!open) showSignal(); hint(); };
+list.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") preview(e); });
+list.addEventListener("pointerleave", settle);
+list.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) preview(e); });
+list.addEventListener("focusout", settle);
 find.addEventListener("input", () => { signal = ""; draw(); });
 root.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.defaultPrevented) return;
-  if (open) pick(null);
+  if (!tip.hidden) hint();
+  else if (open) pick(null);
   else if (find.value || signal) { find.value = signal = ""; draw(); }
   else return;
   e.preventDefault();

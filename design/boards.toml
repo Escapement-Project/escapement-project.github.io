@@ -29,13 +29,19 @@ size = [310, 405]
 view = "-12 -20 334 474"
 label-size = [8.6, 12.4]  # on a wide drawing, and on a phone's
 holes = []
-# x, y, side, and leads on each side
-chips = [[110, 177, 100, 16], [200, 107, 28, 0]]
+# Drawn and not listed, by x, y, width and height: the crystal.
+blocks = [[200, 109, 28, 33]]
 
 # A part: `shape` is how board.py draws it, `main` keeps its label on a phone, `words` are more words a
 # search finds it by, and `group` is the name it shares with parts that work as one. A pin is its number,
-# x, y, name, signals and note; a light is its number, x, y, name, colour and what it does, each line
-# a pattern board.css plays and what it means (mculink-verge's src/led.h).
+# x, y, name, signals and note; a light is its number, x, y, name, note, colour and states, each
+# line a pattern board.css plays and what it means (mculink-verge's src/led.h).
+#
+# A shrouded connector's `key` is the wall with the gap for the plug's tab, as its card shows the pins:
+# seen from above, or looking into J19.
+#
+# A chip has its body's width and height, the leads along its top and bottom and down each side, their
+# pitch where it isn't 0.5 mm, the corner its dot marks, and what is printed on it.
 
 [[boards.parts]]
 ref = "J1"
@@ -43,7 +49,7 @@ name = "USB"
 what = "To your computer, with a micro-B cable."
 shape = "usb"
 at = [134, 11]
-label = [180, 20, "start"]
+label = [187, 22, "start"]
 
 [[boards.parts]]
 ref = "J6"
@@ -51,6 +57,7 @@ name = "Debug connector"
 what = "To your board, with the 10-pin cable. The pins are 1.27 mm apart."
 words = "swd jtag cjtag"
 shape = "shroud"
+key = "bottom"
 main = true
 label = [226, 317, "middle"]
 pins = [
@@ -134,13 +141,26 @@ pins = [
 ]
 
 [[boards.parts]]
+ref = "U1"
+name = "LPC55S69, the main chip"
+what = "Verge runs here, on two Cortex-M33 cores at 150 MHz. One talks to your computer, the other to your board."
+words = "mcu processor microcontroller cpu"
+shape = "chip"
+main = true
+at = [110, 177]
+body = [100, 100]
+leads = [16, 16]
+pin-one = [150, 217]
+marking = "LPC55S69"
+
+[[boards.parts]]
 ref = "LED1"
 name = "Status light"
 what = "The probe's one light, in red."
 shape = "leds"
 main = true
 lights = [
-  ["LED1", 288, 308, "Status", "red", [
+  ["LED1", 288, 308, "Status", "Whether a debugger is connected.", "red", [
     ["breathe", "No debugger is connected."],
     ["on", "A debugger is connected. Also with the update jumper fitted, while the probe waits for new firmware."],
     ["flicker", "Commands are arriving."],
@@ -154,8 +174,7 @@ size = [723.9, 654]
 view = "-24 -34 772 800"
 label-size = [19, 27]  # on a wide drawing, and on a phone's
 holes = [[38.1, 616], [38.1, 39.4], [685.8, 616], [685.8, 39.4]]
-# x, y, side, and leads on each side
-chips = [[368.3, 203.2, 140, 25]]
+blocks = []
 
 [[boards.parts]]
 ref = "J1"
@@ -163,7 +182,7 @@ name = "USB"
 what = "To your computer, with a micro-B cable."
 shape = "usb"
 at = [127, 15]
-label = [127, 66, "middle"]
+label = [178, 24, "start"]
 
 [[boards.parts]]
 ref = "J7"
@@ -171,6 +190,7 @@ name = "Debug connector"
 what = "To your board, with the 10-pin cable. The pins are 1.27 mm apart."
 words = "swd jtag cjtag"
 shape = "shroud"
+key = "bottom"
 main = true
 label = [393.7, 566, "middle"]
 pins = [
@@ -192,6 +212,7 @@ name = "Serial, pins, SPI and I2C"
 what = "To your board, with the coloured cable. Its signals run at pin 14's voltage, or at 3.3 V with nothing there."
 words = "vcom uart"
 shape = "edge-shroud"
+key = "top"
 main = true
 label = [199.4, 764, "middle"]
 look = "Looking into the connector, with the board's parts facing up."
@@ -363,10 +384,36 @@ pins = [
 [[boards.parts]]
 ref = "SW1"
 name = "Reset button"
-what = "Resets your board, not the Pro."
+what = "Resets your board, not the Pro. It pulls the reset pin on J7 low, whatever the Pro is running."
 shape = "button"
 at = [39.4, 547.4]
 label = [68, 554, "start"]
+
+[[boards.parts]]
+ref = "U2"
+name = "LPC55S69, the main chip"
+what = "Verge runs here, on two Cortex-M33 cores at 150 MHz. One talks to your computer, the other to your board."
+words = "mcu processor microcontroller cpu"
+shape = "chip"
+main = true
+at = [368.3, 203.2]
+body = [140, 140]
+leads = [25, 25]
+pin-one = [426, 261]
+marking = "LPC55S69"
+
+[[boards.parts]]
+ref = "U23"
+name = "LPC804, a second chip"
+what = "A small Cortex-M0+ chip for programs of your own. NXP put it there to stand in for a sensor or a host while you prototype. Verge doesn't use it. J12 has its pins, J11 programs it, and J10 sets its voltage."
+words = "mcu processor microcontroller cpu"
+shape = "chip"
+at = [584.2, 184.2]
+body = [65, 44]
+leads = [10, 0]
+pitch = 6.5
+pin-one = [560, 198]
+marking = "LPC804"
 
 [[boards.parts]]
 ref = "LED1–7"
@@ -375,27 +422,27 @@ what = "Seven lights, named on the back of the board. The top one is red, the ot
 shape = "leds"
 main = true
 lights = [
-  ["LED3", 27.9, 400.1, "Status", "red", [
+  ["LED3", 27.9, 400.1, "Status", "Whether a debugger is connected.", "red", [
     ["breathe", "No debugger is connected."],
     ["on", "A debugger is connected. Also with the update jumper fitted, while the probe waits for new firmware."],
     ["flicker", "Commands are arriving."],
   ]],
-  ["LED6", 27.9, 419.1, "SIO", "green", [
+  ["LED6", 27.9, 419.1, "SIO", "DIO pins or SPI in use.", "green", [
     ["on", "A DIO pin is driven, or SPI is running."],
   ]],
-  ["LED2", 27.9, 438.2, "SWO", "green", [
+  ["LED2", 27.9, 438.2, "SWO", "Trace data arriving.", "green", [
     ["flicker", "Trace data is arriving from your board."],
   ]],
-  ["LED7", 27.9, 457.2, "NRG", "green", [
+  ["LED7", 27.9, 457.2, "NRG", "Not used by Verge.", "green", [
     ["off", "Stays dark. Verge doesn't use it."],
   ]],
-  ["LED4", 27.9, 476.2, "VCOM", "green", [
+  ["LED4", 27.9, 476.2, "VCOM", "Serial data passing.", "green", [
     ["flicker", "Serial data is passing, either way, on either port."],
   ]],
-  ["LED1", 27.9, 495.3, "USB", "green", [
+  ["LED1", 27.9, 495.3, "USB", "Connected to your computer.", "green", [
     ["on", "Your computer has set the Pro up, and is awake."],
   ]],
-  ["LED5", 27.9, 514.4, "FUNC", "green", [
+  ["LED5", 27.9, 514.4, "FUNC", "Which wire is in use: SWD, JTAG or cJTAG.", "green", [
     ["rise", "SWD is in use: it brightens, over and over."],
     ["fall", "cJTAG is in use: it fades, over and over."],
     ["dip", "JTAG is in use: it fades and comes back."],
@@ -407,11 +454,11 @@ lights = [
 [[boards.parts]]
 ref = "LED8–9"
 name = "LPC804 lights"
-what = "NXP put a second small chip on the Pro, an LPC804. Verge doesn't use it."
+what = "The LPC804's own lights, one red and one green. The green one blinks with the program NXP ships on it."
 shape = "leds"
 lights = [
-  ["LED8", 660.4, 85.1, "", "red", []],
-  ["LED9", 660.4, 101.6, "", "green", []],
+  ["LED8", 660.4, 85.1, "", "Free for a program on the LPC804.", "red", []],
+  ["LED9", 660.4, 101.6, "", "Blinks with the LPC804's factory program.", "green", []],
 ]
 
 [[boards.parts]]
@@ -430,7 +477,7 @@ pins = [
 [[boards.parts]]
 ref = "J8"
 name = "20-pin debug connector"
-what = "Not fitted. Its first ten pins are J7's."
+what = "Holes for a second debug connector, not fitted. Its first ten pins are J7's, and 11 to 20 aren't connected. A 20-pin trace cable finds ground on pins 3 and 5 only."
 shape = "holes"
 label = [368.3, 486, "middle"]
 pins = [
@@ -461,6 +508,7 @@ ref = "J3"
 name = "The Pro's own debug connector"
 what = "For working on the Pro's firmware with a second probe. Not for your board."
 shape = "shroud"
+key = "bottom"
 label = [73.7, 326, "middle"]
 pins = [
   [1, 48.3, 285.9, "3.3 V"],
@@ -478,50 +526,52 @@ pins = [
 [[boards.parts]]
 ref = "J12"
 name = "LPC804 pins"
-what = "NXP put a second small chip on the Pro, an LPC804. Verge doesn't use it. Pin 12 is a handy ground."
+what = "The LPC804's serial, SPI, I2C and spare pins, for a program of yours on it. Pin 12 is a handy ground."
 shape = "pins"
 label = [495.3, 62, "middle"]
 pins = [
-  [1, 635, 30.5],
-  [2, 609.6, 30.5],
-  [3, 584.2, 30.5],
-  [4, 558.8, 30.5],
-  [5, 533.4, 30.5],
-  [6, 508, 30.5],
-  [7, 482.6, 30.5],
-  [8, 457.2, 30.5],
-  [9, 431.8, 30.5],
-  [10, 406.4, 30.5],
-  [11, 381, 30.5],
+  [1, 635, 30.5, "TXD", "", "PIO0_1."],
+  [2, 609.6, 30.5, "RXD", "", "PIO0_7."],
+  [3, 584.2, 30.5, "SDA", "", "PIO0_10."],
+  [4, 558.8, 30.5, "SCL", "", "PIO0_11."],
+  [5, 533.4, 30.5, "SSEL", "", "SPI select, PIO0_14."],
+  [6, 508, 30.5, "MOSI", "", "PIO0_15."],
+  [7, 482.6, 30.5, "MISO", "", "PIO0_16."],
+  [8, 457.2, 30.5, "SCK", "", "SPI clock, PIO0_17."],
+  [9, 431.8, 30.5, "GPIO", "", "PIO0_8."],
+  [10, 406.4, 30.5, "GPIO", "", "PIO0_9."],
+  [11, 381, 30.5, "GPIO", "", "PIO0_13, which also drives LED9."],
   [12, 355.6, 30.5, "GND", "gnd", "Easy to clip onto."],
 ]
 
 [[boards.parts]]
 ref = "J11"
 name = "LPC804 debug"
-what = "NXP put a second small chip on the Pro, an LPC804. Verge doesn't use it."
+what = "For programming and debugging the LPC804. The Pro can do it itself: run its 10-pin cable from J7 to here, with J6's jumper off."
 shape = "shroud-upright"
+key = "right"
 label = [673.1, 268, "middle"]
 pins = [
-  [1, 679.5, 209.6],
-  [2, 666.8, 209.6],
+  [1, 679.5, 209.6, "Supply", "", "The LPC804's own, which J10 sets."],
+  [2, 666.8, 209.6, "SWDIO", "", "PIO0_2."],
   [3, 679.5, 196.8, "GND", "gnd"],
-  [4, 666.8, 196.8],
+  [4, 666.8, 196.8, "SWCLK", "", "PIO0_3."],
   [5, 679.5, 184.2, "GND", "gnd"],
   [6, 666.8, 184.2],
-  [7, 679.5, 171.4],
+  [7, 679.5, 171.4, "ISP", "", "PIO0_12, which also drives LED8."],
   [8, 666.8, 171.4],
   [9, 679.5, 158.8, "GND", "gnd"],
-  [10, 666.8, 158.8],
+  [10, 666.8, 158.8, "Reset", "", "PIO0_5."],
 ]
 
 [[boards.parts]]
 ref = "J10"
 name = "LPC804 voltage"
-what = "NXP put a second small chip on the Pro, an LPC804. Verge doesn't use it."
+what = "What the LPC804 runs at: 3.3 V with the jumper on pins 1 and 2, 1.8 V on pins 2 and 3."
 shape = "pins"
 jumper = true
 label = [289.6, 62, "middle"]
+fitted = [1, 2]  # the pins its jumper joins as sold
 pins = [
   [1, 315, 30.5, "3.3 V"],
   [2, 289.6, 30.5],

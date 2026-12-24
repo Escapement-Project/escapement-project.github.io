@@ -8,14 +8,14 @@
     <div class="head"><h2>The board</h2><p class="kicker">Every connector, jumper and light on both probes</p></div>
     <div class="board" data-board="pro">
       <div class="board-choice" role="radiogroup" aria-label="Which probe">{% for b in boards.boards %}<label><input type="radio" name="board" value="{{ b.id }}"{% if b.id == "pro" %} checked{% endif %}>{{ b.name }}</label>{% endfor %}</div>
-      <div class="board-figure">{{ load_data(path="design/out/boards.html", format="plain") | trim | safe }}</div>
+      <div class="board-figure">{{ load_data(path="design/out/boards.html", format="plain") | trim | safe }}<div class="tip board-tip" hidden></div></div>
       <div class="board-panel">
         <div class="board-look">
           <input class="board-find" type="search" placeholder="Find a pin or jumper: ground, reset, J4" aria-label="Find a pin or jumper">
-          <h3>Light up a signal</h3>
+          <h3>Signals</h3>
           <div class="board-signals"></div>
           <ul class="board-where" aria-live="polite"></ul>
-          <h3>Everything on it</h3>
+          <h3>Parts</h3>
           <ul class="board-parts"></ul>
         </div>
         <div class="board-card" hidden></div>

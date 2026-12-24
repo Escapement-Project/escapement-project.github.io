@@ -15,8 +15,8 @@ def pin(row):
 
 
 def light(row):
-    n, x, y, name, colour, states = row
-    return {"n": n, "x": x, "y": y, "name": name, "tags": [], "note": "", "colour": colour, "states": states}
+    n, x, y, name, note, colour, states = row
+    return {"n": n, "x": x, "y": y, "name": name, "tags": [], "note": note, "colour": colour, "states": states}
 
 
 def read(source):
@@ -56,13 +56,8 @@ def draw(b):
     for x, y in b["holes"]:
         circle(x, y, 23, "ring")
         circle(x, y, 16, "hole")
-    for x, y, side, leads in b["chips"]:
-        for i in range(leads):
-            t = (i - (leads - 1) / 2) * side / (leads + 3)
-            far = side / 2 + 7
-            for cx, cy, w, h in ((x + t, y - far, 2, 8), (x + t, y + far, 2, 8), (x - far, y + t, 8, 2), (x + far, y + t, 8, 2)):
-                rect(cx - w / 2, cy - h / 2, w, h, "ic", 0)
-        rect(x - side / 2, y - side / 2, side, side, "ic", 3)
+    for x, y, w, h in b["blocks"]:
+        rect(x - w / 2, y - h / 2, w, h, "package", 3)
     for p in b["parts"]:
         pins, shape = p["pins"], p["shape"]
         out.append(f'<g class="part{" main" if p.get("main") else ""}" data-ref="{p["ref"]}">')
@@ -76,6 +71,11 @@ def draw(b):
             w, h = (128, 56) if shape == "shroud" else (56, 128)
             rect(cx - w / 2, cy - h / 2, w, h, "body")
             rect(cx - w / 2 + 7, cy - h / 2 + 7, w - 14, h - 14, "well")
+            # The key: a gap about two pins wide, in the middle of a wall.
+            if p["key"] == "bottom":
+                rect(cx - 12, cy + h / 2 - 8, 24, 8, "well", 0)
+            else:
+                rect(cx + w / 2 - 8, cy - 12, 8, 24, "well", 0)
         elif shape == "holes":
             rect(x0 - 10, y0 - 10, x1 - x0 + 20, y1 - y0 + 20, "ghost", 3)
         elif shape == "edge-shroud":
@@ -86,9 +86,33 @@ def draw(b):
         elif shape == "edge-pins":
             for q in pins:
                 rect(q["x"] - 3, q["y"], 6, height + 62 - q["y"], "leg", 1)
-            rect(x0 - PITCH / 2, height - 26, x1 - x0 + PITCH, 18, "body")
+            rect(x0 - PITCH / 2, y1 + 13, x1 - x0 + PITCH, 20, "body")
         elif shape == "usb":
-            rect(p["at"][0] - 40, p["at"][1] - 29, 80, 58, "metal", 4)
+            # A micro-B socket from above: its tabs, its five leads, and the shell, whose lip flares
+            # past the board's edge and whose two windows take the plug's latches.
+            x, y = p["at"]
+            for dx in (-45, 35):
+                rect(x + dx, y - 6, 10, 20, "metal", 2)
+            for i in range(-2, 3):
+                rect(x + 6.5 * i - 1.5, y + 28, 3, 9, "leg", 0)
+            out.append(f'<path d="M{x - 41:.1f} {y - 29:.1f}H{x + 41:.1f}L{x + 37:.1f} {y - 20:.1f}V{y + 29:.1f}H{x - 37:.1f}V{y - 20:.1f}Z" class="metal"/>')
+            for dx in (-26, 16):
+                rect(x + dx, y - 13, 10, 13, "well", 1.5)
+            text(x, y + 20, "middle", "USB", "print")
+        elif shape == "chip":
+            x, y = p["at"]
+            w, h = p["body"]
+            pitch = p.get("pitch", 5)
+            across, down = p["leads"]
+            for i in range(across):
+                for top in (y - h / 2 - 10, y + h / 2):
+                    rect(x + (i - (across - 1) / 2) * pitch - 1.1, top, 2.2, 10, "leg", 0)
+            for i in range(down):
+                for left in (x - w / 2 - 10, x + w / 2):
+                    rect(left, y + (i - (down - 1) / 2) * pitch - 1.1, 10, 2.2, "leg", 0)
+            rect(x - w / 2, y - h / 2, w, h, "package", 3)
+            circle(*p["pin-one"], 3.5, "dot")
+            text(x, y, "middle", p["marking"], "print" if p.get("main") else "print tiny")
         elif shape == "button":
             rect(p["at"][0] - 20, p["at"][1] - 17, 40, 34, "body")
             circle(*p["at"], 9, "well")
@@ -105,7 +129,8 @@ def draw(b):
             raise ValueError(f"design/boards.toml: {p['ref']} has no such shape: {shape}")
         if "fitted" in p:
             q, r = (pins[n - 1] for n in p["fitted"])
-            rect(q["x"] - 10, min(q["y"], r["y"]) - 11, 20, abs(r["y"] - q["y"]) + 22, "jumper", 4)
+            w, h = (abs(q[k] - r[k]) + (22 if q[k] != r[k] else 20) for k in ("x", "y"))
+            rect((q["x"] + r["x"] - w) / 2, (q["y"] + r["y"] - h) / 2, w, h, "jumper", 4)
         if shape != "leds":
             fine = shape in ("shroud", "shroud-upright", "holes")
             outlined = shape in ("edge-shroud", "edge-pins", "holes")
@@ -132,6 +157,6 @@ def drawings(source):
 def lookup(source):
     """The page's data: what the drawing holds only as shapes."""
     # `address` opens the part on the page: #pro-J4.
-    keep = ("ref", "group", "name", "what", "words", "shape", "look", "jumper", "pins")
+    keep = ("ref", "group", "name", "what", "words", "shape", "key", "look", "jumper", "pins")
     boards = [{"id": b["id"], "name": b["name"], "parts": [{"address": f"{b['id']}-{p['ref'].replace('–', '-')}"} | {k: p[k] for k in keep if k in p} for p in b["parts"]]} for b in read(source)]
     return json.dumps({"signals": source["signals"], "boards": boards}, ensure_ascii=False, separators=(",", ":")) + "\n"
