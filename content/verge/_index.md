@@ -8,6 +8,9 @@ template = "verge.html"
 # the page's address under /verge/docs/; a doc whose file does not exist yet shows as coming.
 # `about` is the line under its link; a group's `about` is its row on the overview. `search_title`,
 # where a doc has one, is its page's <title> in place of `title`, so a search for the task finds it.
+# A group with `inside = true` is for those who work on the firmware: its docs are listed on the page
+# the doc without a `repo` names, not in the docs' index or beside the other docs, and a search shows
+# them after the rest.
 [[extra.groups]]
 title = "Using Verge"
 about = "Getting started, updating and recovering a probe, the wires and their clocks, trace and serial ports, the Pro and its energy capture, and every verge command."
@@ -37,7 +40,6 @@ title = "For host authors"
 about = "For a tool that drives the probe: how it identifies itself, its vendor commands, Verge Aux and the energy stream, bringing up a cJTAG target, and the Rust library verge is built on."
 docs = [
   { name = "host-interface", title = "Host interface", repo = "mculink-verge", path = "docs/host-interface.md", about = "How the probe identifies itself, its vendor commands, Verge Aux and the energy stream." },
-  { name = "cjtag-targets", title = "cJTAG targets", repo = "mculink-verge", path = "docs/cjtag-targets.md", about = "Bringing up a TI cJTAG target: power, the activation, other formats and detach." },
   { name = "library", title = "The verge-probe library", repo = "verge-probe", path = "docs/library.md", about = "Finding probes, debugging with Verge's commands beside probe-rs, and the Pro's supply, pins, bridges and energy, from Rust." },
 ]
 
@@ -47,10 +49,12 @@ about = "Building, checking and releasing the firmware and verge."
 docs = [
   { name = "building-the-firmware", title = "Building the firmware", repo = "mculink-verge", path = "README.md", about = "Building, checking and releasing mculink-verge, and what a failure looks like." },
   { name = "building-verge", title = "Building verge", repo = "verge", path = "README.md", about = "Building verge and making its releases." },
+  { name = "inside", title = "How Verge works inside", about = "The firmware's design, one page a subject, and the log of what the bench measured." },
 ]
 
 [[extra.groups]]
-title = "Internals"
+title = "The firmware"
+inside = true
 about = "How the firmware works inside: the two cores, concurrency, the buses, timing, code generation, cJTAG, the boards and the stacks."
 docs = [
   { name = "architecture", title = "Architecture", repo = "mculink-verge", path = "ARCHITECTURE.md", about = "What each core runs, and the path from each USB interface to its feature." },
@@ -61,10 +65,12 @@ docs = [
   { name = "cjtag", title = "cJTAG", repo = "mculink-verge", path = "CJTAG.md", about = "cJTAG as the firmware uses it: the standard, the wire, and ARM's paths." },
   { name = "boards", title = "Boards", repo = "mculink-verge", path = "BOARDS.md", about = "Both boards' pins and straps, and the Pro's circuits." },
   { name = "stacks", title = "Stacks", repo = "mculink-verge", path = "STACK.md", about = "Where each core's stack sits, and how an overflow is caught." },
+  { name = "cjtag-targets", title = "cJTAG targets", repo = "mculink-verge", path = "docs/cjtag-targets.md", about = "Bringing up a TI cJTAG target: power, the activation, other formats and detach." },
 ]
 
 [[extra.groups]]
-title = "Measurement log"
+title = "The evidence"
+inside = true
 about = "The evidence behind the figures on the other pages: what the bench measured, newest first."
 docs = [
   { name = "measurement-log", title = "Measurement log", repo = "mculink-verge", path = "MEASUREMENTS.md", about = "What the bench measured, each entry dated and true of the build it names." },

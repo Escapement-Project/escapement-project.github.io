@@ -188,7 +188,9 @@ A doc page:
 ### The search index
 
 search.js reads `{"docs": [[title, address], ...], "sections": [[doc, id, heading, text], ...]}`
-from the field's `data-index`. The docs are in the index's order, and each doc's sections in page
+from the field's `data-index`. A doc can have a third item, the name of a page that lists docs set
+apart, such as the ones about a product's insides: a search shows those after all the others, under
+that name. The docs are in the index's order, and each doc's sections in page
 order. `doc` is a doc's place in `docs`. Every address is relative to the index file. Each product's
 build writes the index to this definition (the site's is `.github/search-index.py`, run after `zola
 build`):

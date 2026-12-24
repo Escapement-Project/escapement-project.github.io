@@ -176,9 +176,9 @@
   <div class="wrap">
     <div class="head"><h2><a href="{{ get_url(path='@/verge/docs/_index.md') }}">Docs</a></h2><p class="kicker">Written beside the code, in <a href="{{ config.extra.github | safe }}/mculink-verge">mculink-verge</a>, <a href="{{ config.extra.github | safe }}/verge">verge</a> and <a href="{{ config.extra.github | safe }}/verge-probe">verge-probe</a></p></div>
     <dl class="doc-rows">
-      {%- for g in section.extra.groups %}
+      {%- for g in section.extra.groups %}{% if not g.inside | default(value=false) %}
       <div><dt><a href="{{ get_url(path='@/verge/docs/_index.md') }}#{{ g.title | slugify }}">{{ g.title }}</a></dt><dd>{{ g.about }}</dd></div>
-      {%- endfor %}
+      {%- endif %}{% endfor %}
     </dl>
   </div>
 </section>

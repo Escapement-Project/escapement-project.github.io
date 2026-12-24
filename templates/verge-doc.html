@@ -14,7 +14,8 @@
 {%- set docs_pages = get_section(path="verge/docs/_index.md") %}
 {%- set_global written = "," %}
 {%- for p in docs_pages.pages %}{% set_global written = written ~ p.slug ~ "," %}{% endfor %}
-{#- The contents: every doc, by group, with this doc's own sections under it, and the search over
+{%- set within = page.extra.inside | default(value=false) %}
+{#- The contents: every doc of its kind, the inside ones or the others, by group, with this doc's own sections under it, and the search over
     them. Wide, a rail beside the text; narrow, a sheet the bar opens, and without the script a list
     above the text. #}
 <div class="wrap doc-wrap">
@@ -23,7 +24,10 @@
   {% include "partials/find.html" %}
   <div class="doc-list">
   <nav class="doc-nav" aria-label="Verge's docs">
-    {%- for g in verge.extra.groups %}
+    {%- if within %}
+    <a class="up" href="{{ get_url(path='@/verge/docs/_index.md') }}">All of Verge's docs</a>
+    {%- endif %}
+    {%- for g in verge.extra.groups %}{% if g.inside | default(value=false) == within %}
     <details class="group"{% if g.title == page.extra.group %} open{% endif %}>
       <summary>{{ g.title }}</summary>
       <ul>
@@ -48,7 +52,7 @@
         {%- endfor %}
       </ul>
     </details>
-    {%- endfor %}
+    {%- endif %}{% endfor %}
   </nav>
   <div class="found" id="found" role="listbox" aria-label="Sections found" hidden></div>
   </div>

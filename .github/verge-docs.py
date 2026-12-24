@@ -51,7 +51,10 @@ repos = {name: pathlib.Path(path) for name, path in (r.split("=", 1) for r in ar
 def checkout(repo: str) -> pathlib.Path:
     return repos.get(repo) or args.site.resolve().parent / repo
 
-docs = [dict(d, group=g["title"]) for g in groups for d in g["docs"]]
+docs = [dict(d, group=g["title"], inside=g.get("inside", False)) for g in groups for d in g["docs"]]
+# The page that lists the inside groups: a template of the site's, with no doc behind it.
+listings = [d for d in docs if "repo" not in d]
+docs = [d for d in docs if "repo" in d]
 by_source = {(d["repo"], d["path"]): d for d in docs}
 by_name = {d["name"]: d for d in docs}
 
@@ -204,6 +207,8 @@ for weight, doc in enumerate(docs, 1):
         "template": "verge-doc.html",
     }
     extra = {"group": doc["group"], "source": f"{GITHUB}/{doc['repo']}/blob/HEAD/{doc['path']}", "repo": doc["repo"]}
+    if doc["inside"]:
+        extra["inside"] = True
     if "search_title" in doc:
         extra["search_title"] = doc["search_title"]
     # A JSON string is a valid TOML basic string.
@@ -211,5 +216,9 @@ for weight, doc in enumerate(docs, 1):
     head += "\n[extra]\n" + "\n".join(f"{k} = {json.dumps(v)}" for k, v in extra.items())
     (out / f"{doc['name']}.md").write_text(f"+++\n{head}\n+++\n\n{rewrite(doc, text)}")
     copied += 1
+
+for doc in listings:
+    head = "\n".join(f"{k} = {json.dumps(doc[v])}" for k, v in (("title", "title"), ("description", "about")))
+    (out / f"{doc['name']}.md").write_text(f'+++\n{head}\nweight = {len(docs) + 1}\ntemplate = "verge-inside.html"\n+++\n')
 
 print(f"copied {copied} docs; not written yet: {', '.join(coming) or 'none'}")

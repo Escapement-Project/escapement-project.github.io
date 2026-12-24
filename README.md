@@ -81,7 +81,9 @@ public, and this repository's Pages settings to deploy from GitHub Actions.
 
 Verge's docs live beside the code they describe, in mculink-verge, verge and verge-probe, so a
 change to a command updates its doc in the same commit. `content/verge/_index.md` lists them: their
-groups, order, addresses under `/verge/docs/`, and the file each comes from. `.github/verge-docs.py`
+groups, order, addresses under `/verge/docs/`, and the file each comes from. A group marked `inside` is about
+how the firmware works: its docs have a page of their own to list them, `/verge/docs/inside/`, and a
+search shows them last. `.github/verge-docs.py`
 copies them into `content/verge/docs/`, which git ignores, from checkouts beside this one or the
 ones `--repo NAME=PATH` names. A link between listed docs becomes a page link, which `zola build`
 checks. A link that names its doc by file name reads as the doc's name, as the contents list it.

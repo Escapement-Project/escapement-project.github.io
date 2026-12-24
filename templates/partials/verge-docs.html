@@ -1,8 +1,9 @@
 {#- Verge's docs, grouped as content/verge/_index.md lists them, each with what it covers; a doc not
-    written yet shows as coming. The page sets `groups`, `written` (each written doc's name, between
-    commas) and `level`, its group headings' level, before it includes this. -#}
+    written yet shows as coming. The page sets `groups`, `inside` (true for the groups that are, false
+    for the others), `written` (each written doc's name, between commas) and `level`, its group
+    headings' level, before it includes this. -#}
 <div class="doc-groups">
-  {%- for g in groups %}
+  {%- for g in groups %}{% if g.inside | default(value=false) == inside %}
   <div id="{{ g.title | slugify }}">
     <h{{ level }} class="group">{{ g.title }}</h{{ level }}>
     <ul>
@@ -11,5 +12,5 @@
       {%- endfor %}
     </ul>
   </div>
-  {%- endfor %}
+  {%- endif %}{% endfor %}
 </div>
