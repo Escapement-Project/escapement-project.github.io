@@ -84,8 +84,8 @@ shape = "edge-pins"
 main = true
 label = [49.5, 332, "middle"]
 pins = [
-  [1, 24.2, 349, "Serial out", "tx", "To your board's RX."],
-  [2, 49.6, 349, "Serial in", "rx", "From your board's TX."],
+  [1, 24.2, 349, "Serial in", "rx", "From your board's TX. The board calls it TX to Target."],
+  [2, 49.6, 349, "Serial out", "tx", "To your board's RX. The board calls it RX to Target."],
   [3, 75, 349, "GND", "gnd"],
 ]
 
