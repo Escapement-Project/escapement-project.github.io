@@ -17,7 +17,7 @@ template = "verge.html"
 title = "Using Verge"
 about = "Getting started, updating and recovering a probe, the wires and their clocks, trace and serial ports, the Pro and its energy capture, and every verge command."
 docs = [
-  { name = "getting-started", title = "Getting started", repo = "verge", path = "docs/getting-started.md", about = "Which probes it runs on, installing verge, and the first update." },
+  { name = "getting-started", title = "Install Verge", search_title = "Install Verge on an MCU-Link", repo = "verge", path = "docs/getting-started.md", about = "Put it on your probe, check that it worked, and go back to NXP's firmware if you want to." },
   { name = "updating", title = "Updating and recovery", search_title = "Update or recover MCU-Link firmware", repo = "verge", path = "docs/updating.md", about = "How each firmware updates, the jumpers, ISP mode, and updating many probes." },
   { name = "desktop-app", title = "The desktop app", repo = "verge", path = "docs/desktop-app.md", about = "verge-gui: updating, the DIO pins, the Pro's supply, and watching and recording energy." },
   { name = "wires", title = "Wires and clocks", repo = "mculink-verge", path = "docs/wires.md", about = "SWD, JTAG and cJTAG, the clock you get for the one you ask for, and each wire's limits." },
