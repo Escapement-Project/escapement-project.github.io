@@ -41,7 +41,7 @@
           <div><dt>Trace</dt><dd>SWO and serial ports</dd></div>
           <div><dt>Pins</dt><dd>Four <span data-cmd="dio">DIO pins</span> on each probe</dd></div>
           <div><dt>On the Pro</dt><dd><span data-cmd="power">Target supply</span> and <span data-cmd="energy">energy capture</span></dd></div>
-          <div><dt>Hosts</dt><dd>Any CMSIS-DAP host; for cJTAG, verge or a probe-rs branch</dd></div>
+          <div><dt>Hosts</dt><dd>Any CMSIS-DAP host; for cJTAG, {% if ",debug-over-cjtag," in written %}<a href="{{ get_url(path='@/verge/docs/debug-over-cjtag.md') }}">a build of probe-rs</a>{% else %}a build of probe-rs{% endif %}</dd></div>
           <div><dt>Update</dt><dd><code>verge</code>, <span data-cmd="update">a command line</span> and a desktop app</dd></div>
         </dl>
         {# The console shows verge list until a term is pointed at; landing.js takes this one from here. #}
