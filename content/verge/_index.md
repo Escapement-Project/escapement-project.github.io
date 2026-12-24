@@ -23,21 +23,18 @@ docs = [
   { name = "measure-current", title = "Measure your board's current", search_title = "Measure a board's current with an MCU-Link Pro", repo = "verge", path = "docs/measure-current.md", about = "Wire the Pro in line with your board's supply, watch what it draws, and work out battery life." },
   { name = "scripts", title = "Scripts and many probes", search_title = "Use MCU-Links in scripts and CI", repo = "verge", path = "docs/scripts.md", about = "Use verge in a script or a CI job, and set up a whole box of probes." },
   { name = "debug-over-cjtag", title = "Debug over cJTAG", search_title = "Debug a cJTAG chip with an MCU-Link", repo = "verge", path = "docs/debug-over-cjtag.md", about = "Wiring a two-wire JTAG chip, and the build of probe-rs that speaks cJTAG." },
-  { name = "help", title = "Something wrong? Get help", search_title = "Fix an MCU-Link that doesn't work", repo = "verge", path = "docs/help.md", about = "What to do when a probe, an update or a connection doesn't work, and where to ask." },
+  { name = "help", was = ["updating"], title = "Something wrong? Get help", search_title = "Fix an MCU-Link that doesn't work", repo = "verge", path = "docs/help.md", about = "What to do when a probe, an update or a connection doesn't work, and where to ask." },
 ]
 
 [[extra.groups]]
 title = "Look it up"
 about = "Every pin, jumper, command and limit, and what each release changed."
 docs = [
-  { name = "pins-and-jumpers", was = ["probes"], board = true, title = "Pins and jumpers", repo = "mculink-verge", path = "docs/probes.md", about = "Both boards drawn, with every connector, pin, jumper and light: search for ground, reset or J4." },
-  { name = "verge-command", title = "The verge command", repo = "verge", path = "docs/command.md", about = "Every command, and the doc for each." },
-  { name = "desktop-app", title = "The desktop app", repo = "verge", path = "docs/desktop-app.md", about = "verge-gui: updating, the DIO pins, the Pro's supply, and watching and recording energy." },
-  { name = "updating", title = "Updating and recovery", search_title = "Update or recover MCU-Link firmware", repo = "verge", path = "docs/updating.md", about = "How each firmware updates, the jumpers, ISP mode, and updating many probes." },
-  { name = "energy", title = "Energy readings in detail", repo = "verge", path = "docs/energy.md", about = "Measuring a target's current and energy on the Pro, live or to a file." },
-  { name = "wires", title = "Wires and clocks", repo = "mculink-verge", path = "docs/wires.md", about = "SWD, JTAG and cJTAG, the clock you get for the one you ask for, and each wire's limits." },
-  { name = "trace-and-serial", title = "Trace and serial ports", repo = "mculink-verge", path = "docs/trace-and-serial.md", about = "SWO capture and the target's serial ports." },
-  { name = "pro", title = "The Pro", repo = "mculink-verge", path = "docs/pro.md", about = "Target supply, DIO pins, the SPI and I2C bridges, and Verge Aux." },
+  { name = "pins-and-jumpers", was = ["probes", "pro"], board = true, title = "Pins and jumpers", repo = "mculink-verge", path = "docs/probes.md", about = "Both boards drawn, with every connector, pin, jumper and light: search for ground, reset or J4." },
+  { name = "verge-command", title = "The verge command", repo = "verge", path = "docs/command.md", about = "Every command and its options, and where releases come from." },
+  { name = "desktop-app", title = "The desktop app", repo = "verge", path = "docs/desktop-app.md", about = "What each view and control does, the graph included." },
+  { name = "energy", title = "Energy readings in detail", repo = "verge", path = "docs/energy.md", about = "How far to trust the Pro's readings, its two current ranges, and what is in a recording." },
+  { name = "speeds-and-limits", was = ["wires", "trace-and-serial"], title = "Speeds and limits", repo = "mculink-verge", path = "docs/wires.md", about = "How fast SWD, JTAG, cJTAG, SWO and the serial ports run, beside NXP's firmware, and what slows them." },
   { name = "firmware-changelog", title = "Firmware changelog", repo = "mculink-verge", path = "CHANGELOG.md", about = "What each firmware release changed, for users and for tools that drive the probe." },
   { name = "verge-changelog", title = "verge changelog", repo = "verge", path = "CHANGELOG.md", about = "What each release of verge and verge-gui changed." },
 ]
