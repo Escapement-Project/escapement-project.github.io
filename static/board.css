@@ -172,8 +172,9 @@ article.doc .board-signals button { padding: 4px 9px; font-size: 15px; }
 
 /* Both boards in small, as a link: no labels, at one scale. A part shows its outline and its tip under the pointer. */
 .board-picture { position: relative; max-width: 640px; }
-.board.picture { grid-template-columns: 334fr 772fr; gap: 32px; align-items: end; }
+.board.picture { grid-template-columns: 334fr 772fr; gap: 32px; }
 .board.picture svg { display: block; width: 100%; height: auto; }
+.board.picture .small { margin-top: calc(14 / 334 * 100%); }   /* levels the boards' top edges: the Pro's drawing has 14 units more above its board */
 .board.picture text:not(.print), .board.picture :is(.lit, .glow) { display: none; }
 .board.picture .part { cursor: inherit; }
 .board.picture .ghost { pointer-events: all; }   /* holes: only an outline, and no label to point at */
