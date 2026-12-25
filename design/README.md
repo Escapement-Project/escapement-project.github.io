@@ -259,7 +259,8 @@ Every colour has a role, and a role keeps its meaning wherever it appears. Each 
 night value. `tokens.css` sets the day values on `:root`. It sets the night values when the page
 sets `data-face="night"` on `<html>`, or when the system prefers dark and the page has not set
 `data-face="day"`. Any element with `data-face` takes that face's values. The switch's turn uses
-that to show the new face over the old.
+that to show the new face over the old. The night values are for the screen alone. Paper is white, and a
+browser leaves backgrounds out unless asked, so a page prints in its day values.
 
 | Role | Day | Night | For |
 |---|---|---|---|
