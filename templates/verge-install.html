@@ -6,7 +6,8 @@
 {% block og_image %}{{ get_url(path='cards/card-verge.png') }}{% endblock og_image %}
 {% block og_image_alt %}{% set verge = get_section(path="verge/_index.md", metadata_only=true) %}{{ config.title }}. Verge. {{ verge.description }}{% endblock og_image_alt %}
 {% block icon %}<link rel="icon" href="{{ get_url(path='favicon-verge.ico') }}">{% endblock icon %}
-{% block head %}<link rel="stylesheet" href="{{ get_url(path='install.css', cachebust=true) }}">{% endblock head %}
+{% block head %}{% if page.extra.unlisted %}<meta name="robots" content="noindex">
+{% endif %}<link rel="stylesheet" href="{{ get_url(path='install.css', cachebust=true) }}">{% endblock head %}
 {% block header %}{% set current = "verge" %}{% include "partials/header.html" %}{% endblock header %}
 {% block content %}
 {%- set start = get_url(path='@/verge/docs/getting-started.md') %}{% set help = get_url(path='@/verge/docs/help.md') %}
