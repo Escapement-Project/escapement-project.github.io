@@ -2,6 +2,8 @@ design/fonts-source/
 public/
 # A link to the measurements page, mculink-bench/page/out: see README.md.
 static/verge/measurements
+# The newest release's image, written by .github/install-image.py.
+static/verge/install/
 # Verge's docs, copied from their repositories by .github/verge-docs.py.
 content/verge/docs/
 __pycache__/

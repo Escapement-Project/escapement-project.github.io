@@ -100,6 +100,7 @@ jobs:
             ../mculink-bench/page/footer.html ../mculink-bench/page/face.js ../mculink-bench/page/header.js
           cd .. && python3 mculink-bench/page/build.py --check
           python3 site/.github/wire-refs.py site/templates/index.html mculink-recordings
+          node --test site/tests/
       - name: Install Zola
         run: |
           curl -fsSL -o "$RUNNER_TEMP/zola.tar.gz" \
@@ -110,6 +111,7 @@ jobs:
         run: |
           python3 site/.github/measurements.py mculink-bench/page/out site
           python3 site/.github/verge-docs.py site
+          uv run site/.github/install-image.py site
           cd site && "$RUNNER_TEMP/zola" build
           python3 .github/code-words.py public
           python3 .github/code-colours.py public
