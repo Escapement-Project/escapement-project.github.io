@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} – {{ config.title }}{% endblock title %}
+{% block description %}{{ page.description }}{% endblock description %}
+{% block og_title %}{{ page.title }}{% endblock og_title %}
+{% block og_description %}{{ page.description }}{% endblock og_description %}
+{% block og_image %}{{ get_url(path='cards/card-verge.png') }}{% endblock og_image %}
+{% block og_image_alt %}{% set verge = get_section(path="verge/_index.md", metadata_only=true) %}{{ config.title }}. Verge. {{ verge.description }}{% endblock og_image_alt %}
+{% block icon %}<link rel="icon" href="{{ get_url(path='favicon-verge.ico') }}">{% endblock icon %}
+{% block head %}<link rel="stylesheet" href="{{ get_url(path='install.css', cachebust=true) }}">{% endblock head %}
+{% block header %}{% set current = "verge" %}{% include "partials/header.html" %}{% endblock header %}
+{% block content %}
+{%- set start = get_url(path='@/verge/docs/getting-started.md') %}{% set help = get_url(path='@/verge/docs/help.md') %}
+<div class="wrap install-head">
+  <h1>{{ page.title }}</h1>
+  <p class="lede">This page puts the latest Verge on your MCU-Link or MCU-Link Pro, whether it still has NXP's firmware or an older Verge.</p>
+  {# js/install/page.js works the steps: it fills each .now with what to press, or what happened. #}
+  <ol class="steps installer" id="installer" data-image="{{ config.base_url | safe }}/verge/install/" data-permission="{{ start }}#usb-permissions-on-linux" data-jumper="{{ help }}#update-with-the-jumper">
+    <li id="step-connect"><h2>Connect the probe</h2>
+      <p>Plug it in, and close any debugger that's using it. Your browser shows a list, and you pick the probe from it.</p>
+      <div class="now"><noscript><p>This page needs JavaScript.</p></noscript></div></li>
+    <li id="step-again"><h2>Pick it again</h2>
+      <p>The probe restarts to take its new firmware. To your browser that's another device, so it asks again. This time the probe is called USB COMPOSITE DEVICE.</p>
+      <div class="now"></div></li>
+    <li id="step-write"><h2>Leave it plugged in</h2>
+      <p>The page writes Verge to the probe, reads it back to check it, and restarts the probe.</p>
+      <div class="now"></div></li>
+  </ol>
+  <p class="sr-only" id="install-said" role="status"></p>
+</div>
+<section id="good-to-know">
+  <div class="wrap">
+    <div class="head"><h2>Good to know</h2></div>
+    <dl class="doc-rows">
+      <div><dt>Your browser</dt><dd>Chrome or Edge, on a computer. Firefox and Safari don't let a page use USB devices.</dd></div>
+      <div><dt>On Linux</dt><dd><a href="{{ start }}#usb-permissions-on-linux">Give yourself permission to use the probe</a> first. You only do that once.</dd></div>
+      <div><dt>An older probe</dt><dd>If it runs NXP firmware older than V3.122, it needs <a href="{{ help }}#update-with-the-jumper">a jumper</a>. The page tells you if yours does.</dd></div>
+      <div><dt>If it stops halfway</dt><dd>The probe can't be lost this way. Load this page again and start at step 2.</dd></div>
+      <div><dt>NXP's firmware</dt><dd>To put it back, or to update many probes at once, <a href="{{ start }}">use verge</a>, our program for your computer.</dd></div>
+    </dl>
+  </div>
+</section>
+{% endblock content %}
+{% block scripts %}<script type="importmap">{"imports": {"install/rom": {{ get_url(path='js/install/rom.js', cachebust=true) | json_encode() | safe }}, "install/probe": {{ get_url(path='js/install/probe.js', cachebust=true) | json_encode() | safe }}}}</script>
+<script type="module" src="{{ get_url(path='js/install/page.js', cachebust=true) }}"></script>{% endblock scripts %}

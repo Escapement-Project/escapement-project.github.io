@@ -147,6 +147,6 @@ export async function program(rom, runs, progress) {
   await each("verify", async (address, data) => {
     const read = await rom.read(address, data.length);
     const at = data.findIndex((byte, i) => byte !== read[i]);
-    if (at >= 0) throw new RomError(`The flash at 0x${(address + at).toString(16)} doesn't hold what was written.`);
+    if (at >= 0) throw new RomError(`The check failed: the byte at 0x${(address + at).toString(16)} isn't what was written.`);
   });
 }

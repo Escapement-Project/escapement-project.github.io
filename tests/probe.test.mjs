@@ -25,7 +25,7 @@ test("a board Verge isn't for is refused, and so is one the release leaves out",
   for (const device of [nxp("on-board ", "3.172"), nxp("MR ", "3.172"), nxp("LPCXpresso55S36 ", "3.172"),
     new SimUsb({ productName: "Verge CMSIS-DAP", identify: VERGE("v0.3.0", 2) }), new SimUsb({ productName: "Some probe", version: "3.172" })]) {
     const probe = await Probe.open(device);
-    assert.throws(() => probe.check(BOTH), /something else/, device.productName);
+    assert.throws(() => probe.check(BOTH), (error) => error.final && /something else/.test(error.message), device.productName);
   }
   const pro = await Probe.open(nxp("Pro ", "3.172"));
   assert.throws(() => pro.check([0]), /isn't built for the MCU-Link Pro/);

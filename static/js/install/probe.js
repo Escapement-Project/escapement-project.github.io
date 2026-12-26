@@ -10,11 +10,14 @@ const NXP_BOOTLOADER = [0x81, 0x01], NXP_ACCEPTED = [0x81, 0x00, 0x01];
 const REPLY_MS = 3000;
 export const BOARDS = ["standalone MCU-Link", "MCU-Link Pro"];
 
-/** Something the reader can act on. `help` names the part of the docs that says how. */
+/**
+ * Something the reader can act on. `help` names the part of the docs that says how, and `final` says
+ * that this probe won't be taken however often it's tried.
+ */
 export class ProbeError extends Error {
-  constructor(message, help) {
+  constructor(message, { help, final = false } = {}) {
     super(message);
-    this.help = help;
+    Object.assign(this, { help, final });
   }
 }
 
@@ -34,12 +37,12 @@ export class Probe {
       await device.open();
       if (!device.configuration) await device.selectConfiguration(1);
     } catch {
-      throw new ProbeError("Your computer doesn't let the browser open the probe.", "permission");
+      throw new ProbeError("Your computer doesn't let the browser open the probe.", { help: "permission" });
     }
     const dap = dapInterface(device);
     if (!dap) {
       await device.close();
-      throw new ProbeError("This probe's firmware can't be updated from a browser.", "jumper");
+      throw new ProbeError("This probe's firmware can't be updated from a browser.", { help: "jumper", final: true });
     }
     const end = (direction) => dap.alternate.endpoints.find((e) => e.type === "bulk" && e.direction === direction).endpointNumber;
     [probe.out, probe.in] = [end("out"), end("in")];
@@ -102,12 +105,12 @@ export class Probe {
     if (!boards.includes(this.board)) {
       throw new ProbeError(this.board === null
         ? "Verge runs on the MCU-Link and MCU-Link Pro that NXP sells on their own. This one says it's something else."
-        : `This release isn't built for the ${BOARDS[this.board]}.`);
+        : `This release isn't built for the ${BOARDS[this.board]}.`, { final: true });
     }
     if (this.verge) return;
     const [major, minor] = this.version.split(".").map(Number);
     if (!(major > 3 || (major === 3 && minor >= 122))) {
-      throw new ProbeError(`This probe runs ${this.runs}. NXP's firmware takes an update without a jumper from V3.122 on.`, "jumper");
+      throw new ProbeError(`This probe runs ${this.runs}. NXP's firmware takes an update without a jumper from V3.122 on.`, { help: "jumper", final: true });
     }
   }
 
@@ -118,7 +121,7 @@ export class Probe {
     } else {
       const reply = await this.#exchange(NXP_BOOTLOADER);
       if (NXP_ACCEPTED.some((byte, i) => reply[i] !== byte)) {
-        throw new ProbeError("NXP's firmware refused to restart for an update.", "jumper");
+        throw new ProbeError("NXP's firmware refused to restart for an update.", { help: "jumper" });
       }
       // It restarts once the host disconnects.
       await this.#exchange([DAP_DISCONNECT]).catch(() => {});

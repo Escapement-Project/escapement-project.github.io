@@ -1,0 +1,25 @@
+/* The page that installs Verge from the browser: three steps, the one under way worked by
+   js/install/page.js. */
+.install-head { padding-top: 32px; padding-bottom: 48px; }
+.installer { margin-top: 32px; }
+.installer h2 { font: 600 17px/1.35 var(--font-text); font-stretch: normal; letter-spacing: 0; margin: 0 0 8px; }
+ol.installer h2::before { content: counter(step); font: var(--figures-weight) 15px/1 var(--font-figures); margin-right: 10px; color: var(--ink-2); }
+.installer li { border-top-color: var(--rule); }
+.installer li[aria-current] { border-top: 3px solid var(--ink); padding-top: 10px; }
+.js .installer li:not([aria-current], .done) { color: var(--ink-2); }
+.installer .now { margin-top: 14px; }
+.installer .now > :last-child { margin-bottom: 0; }
+.installer .now p { margin: 0 0 12px; }
+.installer .found { font-weight: 600; }
+.installer .wrong { border-left: 3px solid var(--attention-fill); padding-left: 12px; }
+.installer button { font: 600 16px/1.3 var(--font-text); color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 3px; padding: 10px 18px; cursor: pointer; }
+.installer button.main { color: var(--page); background: var(--ink); border-color: var(--ink); }
+.installer button:hover { background: var(--wash); }
+.installer button.main:hover { background: var(--ink-2); }
+.installer button.plain { border: 0; padding: 0; font-weight: 400; font-size: 15px; text-decoration: underline; text-underline-offset: .18em; }
+.installer button.plain:hover { background: none; text-decoration-thickness: 2px; }
+.installer .now button + button { margin-left: 16px; }
+.installer .bar { height: 8px; border-radius: 4px; background: var(--sunken); overflow: hidden; }
+.installer .bar > i { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+.installer .count { font: var(--figures-weight) 13px/1.4 var(--font-figures); color: var(--ink-2); }
+@media (max-width: 860px) { .installer li:not(:last-child) { padding-bottom: 14px; } }
