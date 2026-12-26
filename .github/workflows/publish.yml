@@ -100,7 +100,7 @@ jobs:
             ../mculink-bench/page/footer.html ../mculink-bench/page/face.js ../mculink-bench/page/header.js
           cd .. && python3 mculink-bench/page/build.py --check
           python3 site/.github/wire-refs.py site/templates/index.html mculink-recordings
-          node --test site/tests/
+          node --test "site/tests/*.test.mjs"
       - name: Install Zola
         run: |
           curl -fsSL -o "$RUNNER_TEMP/zola.tar.gz" \
