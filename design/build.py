@@ -227,9 +227,12 @@ def css(tokens, web):
             *project_motion(tokens),
             "  color-scheme: light;", "}",
             "/* A face on any element that carries one: the face chosen on <html>, and the faces the",
-            "   switch's turn shows over the page (face.js). The wash follows the element's own ink. */",
+            "   switch's turn shows over the page (face.js). The wash follows the element's own ink.",
+            "   Night is for the screen alone: a browser leaves out backgrounds when it prints, so",
+            "   night's pale ink would land on white paper. */",
             '[data-face="day"] {', *block("day"), f"  {wash}", "  color-scheme: light;", "}",
-            '[data-face="night"] {', *block("night"), f"  {wash}", "  color-scheme: dark;", "}",
+            "@media screen {",
+            '  [data-face="night"] {', *block("night", "    "), f"    {wash}", "    color-scheme: dark;", "  }", "}",
             "/* Night followed from the system, until the page chooses */",
             "@media (prefers-color-scheme: dark) {",
             '  :root:not([data-face="day"]) {', *block("night", "    "), "    color-scheme: dark;", "  }", "}",
@@ -238,6 +241,8 @@ def css(tokens, web):
             "@media (prefers-contrast: more) {",
             "  :root {", *more_block("day", "    "), "  }",
             '  [data-face="day"] {', *more_block("day", "    "), "  }",
+            "}",
+            "@media screen and (prefers-contrast: more) {",
             '  [data-face="night"] {', *more_block("night", "    "), "  }", "}"]
     # Night followed from the system already outranks the :root above; it needs a rule of its own
     # only when a night colour has a second value.

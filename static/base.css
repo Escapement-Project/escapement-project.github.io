@@ -27,7 +27,8 @@ html { scrollbar-width: thin; scrollbar-color: var(--rule) var(--page); }
 header { position: sticky; top: 0; z-index: 10; background: var(--page); border-bottom: 1px solid transparent; }
 .scrolled header { border-bottom-color: var(--hair); }
 html { scroll-padding-top: var(--header); }
-@media print { header { position: static; } }
+/* Paper is white: a chart prints the page's colour behind it. */
+@media print { :root { --page: #fff; } header { position: static; } }
 /* Where the header scrolls away (--header-returns, set below and by a page's own sheet), header.js
    brings it back while the reader scrolls up: away, it waits fixed above the window, and the page
    keeps its place. */
