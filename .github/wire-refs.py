@@ -76,7 +76,7 @@ def main() -> int:
     problems = []
     for (date, name), items in sorted(cited.items()):
         rec = recordings / date / name
-        run = subprocess.run([args.tickwave, "annotations", "check", f"{rec}.tickwave", f"{rec}.annotations.toml",
+        run = subprocess.run([args.tickwave, "annotations", "check", f"{rec}.tickwave",
                               "--decode", *[a for c in sorted(items) for a in ("--cite", c)]], capture_output=True, text=True)
         if run.returncode:
             problems.append(f"{date}/{name}: {(run.stdout + run.stderr).strip()}")
